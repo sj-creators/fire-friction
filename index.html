@@ -47,6 +47,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .res span:nth-child(even){text-align:right;font-weight:800}
 .small{font-size:13px;color:var(--sub)}
 .hide{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg button{margin-top:0;border:2px solid transparent}
+.seg button[aria-checked=true]{border-color:var(--fire);background:#ff8a2a2a;color:#fff}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:#ff5b4a;color:#fff;margin-left:6px;vertical-align:2px}
 .pad{position:fixed;right:12px;top:30%;bottom:22%;width:70px;border-radius:35px;background:#ffffff14;border:2px dashed #ffffff40;display:grid;place-items:center;font-size:13px;color:var(--sub);text-align:center;touch-action:none;z-index:3}
 .cal{height:22px;margin:14px 0 4px}
 .flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(40px,14vw,80px);font-weight:800;color:#fff;text-shadow:0 0 30px var(--fire);z-index:4}
@@ -87,6 +91,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <li><b>弱く吹く</b>：煙が出たら、マイクに弱く長く息を吹きかける</li>
       <li><b>強く吹く</b>：火種が赤くなったら、だんだん強く吹いて炎を上げる</li>
     </ol>
+    <div class="seg" role="radiogroup" aria-label="難易度">
+      <button class="ghost" id="dNormal" role="radio">ふつう</button>
+      <button class="ghost" id="dHard" role="radio">上級</button>
+    </div>
+    <p class="small" id="diffNote"></p>
     <p class="small" id="bestLine"></p>
     <button id="btnMic">マイクで遊ぶ</button>
     <button class="ghost" id="btnTouch">マイクなし（指で息を代用）</button>
@@ -128,16 +137,28 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ===== 調整用パラメータ ===== */
-const P={
+const NORMAL={
   ampMin:.45,ampMax:.80,         // こする幅（画面幅に対する割合）
   durMin:.09,durMax:.22,         // 片道にかける時間（秒）
   rhythmTol:.25,                 // 前のひとこすりとの時間差の許容（割合）
   heatPerStroke:3.5,heatDecay:6,heatDecayHot:.09,heatIdle:25,
-  weakMin:.12,weakMax:.45,tooStrong:.70,
-  emberGain:13,emberCool:3,emberBlow:30,
-  rampFrom:.35,rampTo:.80,rampTol:.17,rampOver:.25,
-  flameGain:22,flameWeak:6,flameBurst:25
+  weakMin:.12,weakMax:.45,tooStrong:.70,   // 弱く吹く：合格範囲と「強すぎ」
+  emberGain:13,emberCool:3,emberBlow:30,emberMid:2,
+  rampFrom:.35,rampTo:.80,rampTol:.17,rampOver:.25,  // だんだん強く：目標の強さと許容幅
+  flameGain:22,flameWeak:6,flameBurst:25,
+  setbackHeat:55,setbackEmber:55
 };
+/* 上級：息の合格範囲が狭く、長く続ける必要がある。こすりも少し厳しい */
+const HARD={...NORMAL,
+  ampMin:.50,durMin:.08,durMax:.19,rhythmTol:.18,heatPerStroke:3,heatDecayHot:.11,
+  weakMin:.10,weakMax:.28,tooStrong:.45,
+  emberGain:9,emberCool:5,emberBlow:45,emberMid:-4,
+  rampFrom:.25,rampTo:.85,rampTol:.10,rampOver:.16,
+  flameGain:16,flameWeak:10,flameBurst:35,
+  setbackHeat:35,setbackEmber:40
+};
+let diff=store.get('ff.diff','normal')==='hard'?'hard':'normal';
+let P=diff==='hard'?HARD:NORMAL;
 
 /* ===== 状態 ===== */
 let mode='mic';           // 'mic' | 'touch'
@@ -196,10 +217,16 @@ function runCal(){
 
 /* ===== 画面切替 ===== */
 const show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide');
-function bestKey(){return 'ff.best.'+mode}
-function refreshBest(){const bm=store.get('ff.best.mic',null),bt=store.get('ff.best.touch',null);
-  $('bestLine').textContent=(bm||bt)?`ベスト　マイク ${bm?bm.toFixed(2)+'秒':'—'} ／ 指 ${bt?bt.toFixed(2)+'秒':'—'}`:''}
-refreshBest();
+const keyFor=(m,d)=>'ff.best.'+m+(d==='hard'?'.hard':'');
+function bestKey(){return keyFor(mode,diff)}
+function refreshBest(){const bm=store.get(keyFor('mic',diff),null),bt=store.get(keyFor('touch',diff),null);
+  $('bestLine').textContent=(bm||bt)?`${diff==='hard'?'上級':'ふつう'}のベスト　マイク ${bm?bm.toFixed(2)+'秒':'—'} ／ 指 ${bt?bt.toFixed(2)+'秒':'—'}`:''}
+function setDiff(d){diff=d;P=d==='hard'?HARD:NORMAL;store.set('ff.diff',d);
+  $('dNormal').setAttribute('aria-checked',d==='normal');$('dHard').setAttribute('aria-checked',d==='hard');
+  $('diffNote').textContent=d==='hard'?'弱い息の範囲がとても狭く、少し強いだけで火種が弱る。強め方も正確に。':'まずはこちらから。';
+  refreshBest();}
+$('dNormal').onclick=()=>setDiff('normal');$('dHard').onclick=()=>setDiff('hard');
+setDiff(diff);
 
 $('btnMic').onclick=async()=>{
   mode='mic';
@@ -234,7 +261,7 @@ function flash(words,done){
 const PH={rub:['1. こする','画面を左右に大きく、速くこすろう'],smolder:['2. 弱く長く吹く','煙が出た！ マイクに弱く長く息を'],ignite:['3. だんだん強く','火種が赤い！ 少しずつ強く吹いて']};
 function setHud(){
   const ph=S?S.phase:'';
-  $('phase').textContent=PH[ph]?PH[ph][0]:'';
+  $('phase').innerHTML=PH[ph]?PH[ph][0]+(diff==='hard'?'<span class="badge">上級</span>':''):'';
   $('hint').textContent=PH[ph]?PH[ph][1]:'';
   const idx={rub:0,smolder:1,ignite:2,done:3}[ph]??-1;
   ['st1','st2','st3'].forEach((s,i)=>{$(s).className=i<idx?'done':i===idx?'on':''});
@@ -242,13 +269,14 @@ function setHud(){
   $('blowMeters').classList.toggle('hide',!(ph==='smolder'||ph==='ignite'));
   $('pad').classList.toggle('hide',!(mode==='touch'&&(ph==='smolder'||ph==='ignite')));
   $('lblProg').textContent=ph==='ignite'?'炎':'火種';
+  if(ph==='rub')setZones();
   if(ph==='smolder'){$('zBreath').style.left=P.weakMin*100+'%';$('zBreath').style.width=(P.weakMax-P.weakMin)*100+'%'}
   if(!S||ph==='ready')$('timer').textContent='0.00';
 }
 const zs=$('zSpd');// 速さバー: 0〜(2*durMax)秒の逆数を左右に
 const spdPos=d=>clamp(1-(d-0.05)/0.55);
-$('zAmp').style.left=P.ampMin*100+'%';$('zAmp').style.width=(P.ampMax-P.ampMin)*100+'%';
-zs.style.left=spdPos(P.durMax)*100+'%';zs.style.width=(spdPos(P.durMin)-spdPos(P.durMax))*100+'%';
+function setZones(){$('zAmp').style.left=P.ampMin*100+'%';$('zAmp').style.width=(P.ampMax-P.ampMin)*100+'%';
+zs.style.left=spdPos(P.durMax)*100+'%';zs.style.width=(spdPos(P.durMin)-spdPos(P.durMax))*100+'%';}
 let hintLock=0;
 const hint=(t,hold=0)=>{if(performance.now()<hintLock&&!hold)return;$('hint').textContent=t;if(hold)hintLock=performance.now()+hold};
 
@@ -314,11 +342,11 @@ function update(dt){
     if(l>.05)S.smAll+=dt;
     if(l<P.weakMin){S.ember-=P.emberCool*dt;if(l<.05)hint('息を弱く吹きかけて');else hint('もう少しだけ強く')}
     else if(l<=P.weakMax){S.ember+=P.emberGain*dt;S.smIn+=dt;hint('いいぞ、そのまま弱く長く…')}
-    else if(l<P.tooStrong){S.ember+=2*dt;hint('少し強い。もっとやさしく')}
+    else if(l<P.tooStrong){S.ember+=P.emberMid*dt;hint('少し強い。もっとやさしく')}
     else{S.ember-=P.emberBlow*dt;hint('強すぎ！ 火種が散る！')}
     $('fProg').style.width=clamp(S.ember/100)*100+'%';
     if(S.ember>=100){S.phase='ignite';S.flame=8;setHud();buzz(40)}
-    else if(S.ember<=0){S.phase='rub';S.heat=55;S.lastDur=0;S.setbacks++;setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
+    else if(S.ember<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
   }else if(S.phase==='ignite'){
     S.igTime+=dt;
     const target=P.rampFrom+(P.rampTo-P.rampFrom)*clamp(S.flame/100);
@@ -330,7 +358,7 @@ function update(dt){
     else{S.flame+=P.flameGain*.4*dt;hint('少し強い、ゆっくり上げて')}
     $('fProg').style.width=clamp(S.flame/100)*100+'%';
     if(S.flame>=100)finish();
-    else if(S.flame<=0){S.phase='smolder';S.ember=55;S.setbacks++;setHud();hint('炎が消えかけた… 弱く吹いて火種を育て直そう',1800)}
+    else if(S.flame<=0){S.phase='smolder';S.ember=P.setbackEmber;S.setbacks++;setHud();hint('炎が消えかけた… 弱く吹いて火種を育て直そう',1800)}
   }
 }
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
@@ -341,7 +369,7 @@ function finish(){
   const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
   $('resTitle').textContent='着火成功！';
   $('resTime').textContent=t.toFixed(2)+'秒';
-  $('resBest').textContent=(isBest?'ベスト更新！ ':'ベスト '+best.toFixed(2)+'秒 ')+(mode==='mic'?'（マイク）':'（指で代用）');
+  $('resBest').textContent=(isBest?'ベスト更新！ ':'ベスト '+best.toFixed(2)+'秒 ')+(diff==='hard'?'上級・':'ふつう・')+(mode==='mic'?'マイク':'指で代用');
   const rows=[['こする',S.rubTime.toFixed(1)+'秒'],['　こすりの正確さ',S.strokes?Math.round(S.qSum/S.strokes*100)+'%':'—'],
     ['弱く吹く',S.smTime.toFixed(1)+'秒'],['　弱さの正確さ',pct(S.smIn,S.smAll)],
     ['強く吹く',S.igTime.toFixed(1)+'秒'],['　強め方の正確さ',pct(S.igIn,S.igAll)],['やり直し回数',S.setbacks+'回']];
