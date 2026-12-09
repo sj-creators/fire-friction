@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div class="bottom" id="bottom">
   <div id="rubMeters" class="hide">
-    <div class="mrow"><span>幅</span><div class="bar"><div class="zone" style="left:35%;width:45%"></div><div class="mk" id="mkAmp" style="left:0"></div></div></div>
+    <div class="mrow"><span>幅</span><div class="bar"><div class="zone" id="zAmp"></div><div class="mk" id="mkAmp" style="left:0"></div></div></div>
     <div class="mrow"><span>速さ</span><div class="bar"><div class="zone" id="zSpd"></div><div class="mk" id="mkSpd" style="left:0"></div></div></div>
     <div class="mrow"><span>摩擦熱</span><div class="bar"><div class="fill" id="fHeat" style="width:0"></div></div></div>
   </div>
@@ -129,9 +129,10 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 /* ===== 調整用パラメータ ===== */
 const P={
-  ampMin:.35,ampMax:.80,         // こする幅（画面幅に対する割合）
-  durMin:.10,durMax:.30,         // 1往復の片道にかける時間（秒）
-  heatPerStroke:7,heatDecay:7,heatIdle:20,
+  ampMin:.45,ampMax:.80,         // こする幅（画面幅に対する割合）
+  durMin:.09,durMax:.22,         // 片道にかける時間（秒）
+  rhythmTol:.25,                 // 前のひとこすりとの時間差の許容（割合）
+  heatPerStroke:3.5,heatDecay:6,heatDecayHot:.09,heatIdle:25,
   weakMin:.12,weakMax:.45,tooStrong:.70,
   emberGain:13,emberCool:3,emberBlow:30,
   rampFrom:.35,rampTo:.80,rampTol:.17,rampOver:.25,
@@ -246,6 +247,7 @@ function setHud(){
 }
 const zs=$('zSpd');// 速さバー: 0〜(2*durMax)秒の逆数を左右に
 const spdPos=d=>clamp(1-(d-0.05)/0.55);
+$('zAmp').style.left=P.ampMin*100+'%';$('zAmp').style.width=(P.ampMax-P.ampMin)*100+'%';
 zs.style.left=spdPos(P.durMax)*100+'%';zs.style.width=(spdPos(P.durMin)-spdPos(P.durMax))*100+'%';
 let hintLock=0;
 const hint=(t,hold=0)=>{if(performance.now()<hintLock&&!hold)return;$('hint').textContent=t;if(hold)hintLock=performance.now()+hold};
@@ -272,12 +274,15 @@ const endTr=e=>{if(tr&&e.pointerId===tr.id){tr=null;S&&(S.spinV=0)}};
 cv.addEventListener('pointerup',endTr);cv.addEventListener('pointercancel',endTr);
 
 function stroke(amp,dur){
-  const a=amp<P.ampMin?(amp/P.ampMin)**2:amp>P.ampMax?clamp(1-(amp-P.ampMax)*2.5,.4,1):1;
+  const a=amp<P.ampMin?(amp/P.ampMin)**4:amp>P.ampMax?clamp(1-(amp-P.ampMax)*2.5,.4,1):1;
   const s=dur>P.durMax?(P.durMax/dur)**1.5:dur<P.durMin?dur/P.durMin:1;
-  const q=a*s;
+  const dev=S.lastDur?Math.abs(dur-S.lastDur)/S.lastDur:0;S.lastDur=dur;
+  const r=dev<=P.rhythmTol?1:clamp(1-(dev-P.rhythmTol)*1.5,.3,1);
+  const q=a*s*r;
   S.heat=Math.min(100,S.heat+P.heatPerStroke*q);S.strokes++;S.qSum+=q;S.lastStroke=S.t;
   $('mkAmp').style.left=clamp(amp)*100+'%';$('mkSpd').style.left=spdPos(dur)*100+'%';
   if(q>.8)hint('いい感じ！ そのリズム');
+  else if(r<a&&r<s)hint('リズムが乱れた！ 一定の速さで');
   else if(a<s)hint(amp<P.ampMin?'幅が狭い！ もっと大きく':'幅が広すぎ');
   else hint(dur>P.durMax?'遅い！ もっと速く':'速すぎて空回り');
 }
@@ -297,7 +302,7 @@ function update(dt){
     S.rubTime+=dt;
     if(S.heat>=100){S.phase='smolder';S.ember=25;setHud();buzz(40);return}
     const idle=S.t-S.lastStroke>.6;
-    S.heat=Math.max(0,S.heat-(idle?P.heatIdle:P.heatDecay)*dt);
+    S.heat=Math.max(0,S.heat-(idle?P.heatIdle:P.heatDecay+S.heat*P.heatDecayHot)*dt);
     if(idle&&S.t>1.5)hint('手を止めると冷めてしまう！');
     $('fHeat').style.width=S.heat+'%';
     return;
@@ -313,7 +318,7 @@ function update(dt){
     else{S.ember-=P.emberBlow*dt;hint('強すぎ！ 火種が散る！')}
     $('fProg').style.width=clamp(S.ember/100)*100+'%';
     if(S.ember>=100){S.phase='ignite';S.flame=8;setHud();buzz(40)}
-    else if(S.ember<=0){S.phase='rub';S.heat=55;S.setbacks++;setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
+    else if(S.ember<=0){S.phase='rub';S.heat=55;S.lastDur=0;S.setbacks++;setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
   }else if(S.phase==='ignite'){
     S.igTime+=dt;
     const target=P.rampFrom+(P.rampTo-P.rampFrom)*clamp(S.flame/100);
