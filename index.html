@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .phase{font-weight:800;font-size:18px;color:var(--fire);margin-top:2px}
 .hint{font-size:16px;min-height:1.5em;color:var(--ink);text-shadow:0 1px 6px #000}
 .steps{display:flex;gap:6px;justify-content:center;margin-top:6px}
-.steps i{width:34px;height:5px;border-radius:3px;background:#ffffff26}
+.steps i{width:30px;height:5px;border-radius:3px;background:#ffffff26}
 .steps i.on{background:var(--fire)}.steps i.done{background:var(--ok)}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
 .mrow{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;align-items:center;max-width:520px;margin:6px auto;font-size:13px;color:var(--sub)}
@@ -53,6 +53,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:#ff5b4a;color:#fff;margin-left:6px;vertical-align:2px}
 .pad{position:fixed;right:12px;top:30%;bottom:22%;width:70px;border-radius:35px;background:#ffffff14;border:2px dashed #ffffff40;display:grid;place-items:center;font-size:13px;color:var(--sub);text-align:center;touch-action:none;z-index:3}
 .cal{height:22px;margin:14px 0 4px}
+.burnfx{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,30,10,.55));opacity:0;transition:opacity .6s}
+.burnfx.on{opacity:1;transition:none}
 .flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(40px,14vw,80px);font-weight:800;color:#fff;text-shadow:0 0 30px var(--fire);z-index:4}
 </style>
 </head>
@@ -61,7 +63,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div class="hud">
   <div class="timer" id="timer">0.00</div>
-  <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
+  <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="phase" id="phase"></div>
   <div class="hint" id="hint"></div>
 </div>
@@ -72,6 +74,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="mrow"><span>速さ</span><div class="bar"><div class="zone" id="zSpd"></div><div class="mk" id="mkSpd" style="left:0"></div></div></div>
     <div class="mrow"><span>摩擦熱</span><div class="bar"><div class="fill" id="fHeat" style="width:0"></div></div></div>
   </div>
+  <div id="tinMeters" class="hide">
+    <div class="mrow"><span>火種</span><div class="bar"><div class="fill" id="fCoal" style="width:0"></div></div></div>
+  </div>
   <div id="blowMeters" class="hide">
     <div class="mrow"><span>息</span><div class="bar"><div class="zone" id="zBreath"></div><div class="fill" id="fBreath" style="width:0;opacity:.85"></div></div></div>
     <div class="mrow"><span id="lblProg">火種</span><div class="bar"><div class="fill" id="fProg" style="width:0"></div></div></div>
@@ -80,6 +85,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div class="pad hide" id="pad">指を<br>上下して<br>息の<br>強さ</div>
 <div class="flash hide" id="flash"></div>
+<div class="burnfx" id="burnfx"></div>
 
 <!-- タイトル -->
 <div class="overlay" id="ovTitle">
@@ -88,6 +94,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <p>木をこすって火をおこせ。試作版</p>
     <ol>
       <li><b>こする</b>：棒を両手で回すように、画面を左右に大きく速くこする</li>
+      <li><b>麻紐を添える</b>：できた火種に、ほぐした麻紐をそっと添える</li>
       <li><b>弱く吹く</b>：煙が出たら、マイクに弱く長く息を吹きかける</li>
       <li><b>強く吹く</b>：火種が赤くなったら、だんだん強く吹いて炎を上げる</li>
     </ol>
@@ -96,6 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="ghost" id="dHard" role="radio">上級</button>
     </div>
     <p class="small" id="diffNote"></p>
+    <p class="small">※ 火種や炎にさわると、やけどします</p>
     <p class="small" id="bestLine"></p>
     <button id="btnMic">マイクで遊ぶ</button>
     <button class="ghost" id="btnTouch">マイクなし（指で息を代用）</button>
@@ -146,7 +154,9 @@ const NORMAL={
   emberGain:13,emberCool:3,emberBlow:30,emberMid:2,
   rampFrom:.35,rampTo:.80,rampTol:.17,rampOver:.25,  // だんだん強く：目標の強さと許容幅
   flameGain:22,flameWeak:6,flameBurst:25,
-  setbackHeat:55,setbackEmber:55
+  setbackHeat:55,setbackEmber:55,
+  coalDecay:6,dropR:50,dropV:900,holdBurn:1.0,   // 麻紐：火種が冷める速さ、置ける範囲、そっと置く速さの上限、火種の上で持ち続けられる時間
+  burnPenalty:3,maxBurns:3                       // やけど：1回の加算秒数、リタイアまでの回数
 };
 /* 上級：息の合格範囲が狭く、長く続ける必要がある。こすりも少し厳しい */
 const HARD={...NORMAL,
@@ -155,7 +165,8 @@ const HARD={...NORMAL,
   emberGain:9,emberCool:5,emberBlow:45,emberMid:-4,
   rampFrom:.25,rampTo:.85,rampTol:.10,rampOver:.16,
   flameGain:16,flameWeak:10,flameBurst:35,
-  setbackHeat:35,setbackEmber:40
+  setbackHeat:35,setbackEmber:40,
+  coalDecay:10,dropR:34,dropV:550,holdBurn:.6
 };
 let diff=store.get('ff.diff','normal')==='hard'?'hard':'normal';
 let P=diff==='hard'?HARD:NORMAL;
@@ -165,7 +176,8 @@ let mode='mic';           // 'mic' | 'touch'
 let S=null;
 const newState=()=>({phase:'ready',t:0,heat:0,ember:0,flame:0,lastStroke:-9,
   strokes:0,qSum:0,rubTime:0,smTime:0,igTime:0,
-  smIn:0,smAll:0,igIn:0,igAll:0,setbacks:0,spin:0,spinV:0,handX:0});
+  smIn:0,smAll:0,igIn:0,igAll:0,setbacks:0,spin:0,spinV:0,handX:0,
+  coal:0,tnTime:0,tin:null,carry:null,burns:0,burnFx:null});
 
 /* ===== マイク ===== */
 let ac=null,an=null,buf=null,lvl=0;
@@ -246,7 +258,7 @@ recal.onclick=async()=>{mode='mic';try{if(!an)await initMic()}catch(e){return}hi
 $('btnTouch').after(recal);
 
 function startGame(){
-  S=newState();parts.length=0;lvl=0;
+  S=newState();resetTin();parts.length=0;lvl=0;
   flash(['3','2','1'],()=>{S.phase='rub';S.t=0;setHud()});
   setHud();
 }
@@ -258,14 +270,15 @@ function flash(words,done){
 }
 
 /* ===== HUD ===== */
-const PH={rub:['1. こする','画面を左右に大きく、速くこすろう'],smolder:['2. 弱く長く吹く','煙が出た！ マイクに弱く長く息を'],ignite:['3. だんだん強く','火種が赤い！ 少しずつ強く吹いて']};
+const PH={rub:['1. こする','画面を左右に大きく、速くこすろう'],tinder:['2. 麻紐を添える','火種ができた！ 麻紐をそっと火種へ'],smolder:['3. 弱く長く吹く','煙が出た！ マイクに弱く長く息を'],ignite:['4. だんだん強く','火種が赤い！ 少しずつ強く吹いて']};
 function setHud(){
   const ph=S?S.phase:'';
   $('phase').innerHTML=PH[ph]?PH[ph][0]+(diff==='hard'?'<span class="badge">上級</span>':''):'';
   $('hint').textContent=PH[ph]?PH[ph][1]:'';
-  const idx={rub:0,smolder:1,ignite:2,done:3}[ph]??-1;
-  ['st1','st2','st3'].forEach((s,i)=>{$(s).className=i<idx?'done':i===idx?'on':''});
+  const idx={rub:0,tinder:1,smolder:2,ignite:3,done:4}[ph]??-1;
+  ['st1','st2','st3','st4'].forEach((s,i)=>{$(s).className=i<idx?'done':i===idx?'on':''});
   $('rubMeters').classList.toggle('hide',ph!=='rub');
+  $('tinMeters').classList.toggle('hide',ph!=='tinder');
   $('blowMeters').classList.toggle('hide',!(ph==='smolder'||ph==='ignite'));
   $('pad').classList.toggle('hide',!(mode==='touch'&&(ph==='smolder'||ph==='ignite')));
   $('lblProg').textContent=ph==='ignite'?'炎':'火種';
@@ -282,9 +295,10 @@ const hint=(t,hold=0)=>{if(performance.now()<hintLock&&!hold)return;$('hint').te
 
 /* ===== こする入力 ===== */
 let tr=null;
-cv.addEventListener('pointerdown',e=>{if(!S||S.phase!=='rub')return;cv.setPointerCapture(e.pointerId);
+cv.addEventListener('pointerdown',e=>{if(S&&S.phase!=='rub'){fireDown(e);return}if(!S||S.phase!=='rub')return;cv.setPointerCapture(e.pointerId);
   tr={id:e.pointerId,px:e.clientX,revX:e.clientX,revT:e.timeStamp/1000,dir:0,pt:e.timeStamp/1000}});
 cv.addEventListener('pointermove',e=>{
+  if(S&&S.carry&&e.pointerId===S.carry.id){carryMove(e);return}
   if(!tr||e.pointerId!==tr.id||!S||S.phase!=='rub')return;
   const x=e.clientX,t=e.timeStamp/1000,dx=x-tr.px;
   S.handX=x;const dt=Math.max(t-tr.pt,.001);S.spinV=dx/dt;tr.pt=t;
@@ -298,7 +312,7 @@ cv.addEventListener('pointermove',e=>{
   }
   tr.px=x;
 });
-const endTr=e=>{if(tr&&e.pointerId===tr.id){tr=null;S&&(S.spinV=0)}};
+const endTr=e=>{if(S&&S.carry&&e.pointerId===S.carry.id){carryUp(e);return}if(tr&&e.pointerId===tr.id){tr=null;S&&(S.spinV=0)}};
 cv.addEventListener('pointerup',endTr);cv.addEventListener('pointercancel',endTr);
 
 function stroke(amp,dur){
@@ -315,6 +329,46 @@ function stroke(amp,dur){
   else hint(dur>P.durMax?'遅い！ もっと速く':'速すぎて空回り');
 }
 
+/* ===== 場所 ===== */
+function geo(){const bx=W/2,by=H*.7,bw=Math.min(W*.8,420),bh=38;
+  return {bx,by,bw,bh,ex:bx,ey:by+6,tx:bx,ty:by+bh*.7,sx:Math.max(56,bx-bw*.42),sy:Math.min(H-70,by+bh+80)}}
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+
+/* ===== 麻紐・やけど ===== */
+function fireDown(e){
+  const g=geo(),x=e.clientX,y=e.clientY;
+  if(S.phase==='tinder'){
+    if(dist(x,y,S.tin.x,S.tin.y)<48){cv.setPointerCapture(e.pointerId);
+      S.carry={id:e.pointerId,hist:[[x,y,e.timeStamp]],over:0};S.tin.x=x;S.tin.y=y-18;return}
+    if(dist(x,y,g.ex,g.ey)<30)burn(x,y,'火種をさわった！');
+  }else if(S.phase==='smolder'){if(dist(x,y,g.tx,g.ty)<42)burn(x,y,'火種をさわった！')}
+  else if(S.phase==='ignite'){const r=40+S.flame*.9;if(dist(x,y,g.tx,g.ty-S.flame*.8)<r)burn(x,y,'炎に手を出した！')}
+}
+function carryMove(e){
+  const x=e.clientX,y=e.clientY;S.tin.x=x;S.tin.y=y-18;
+  const h=S.carry.hist;h.push([x,y,e.timeStamp]);while(h.length>2&&e.timeStamp-h[0][2]>90)h.shift();
+}
+function carryUp(e){
+  const g=geo(),h=S.carry.hist,a=h[0],b=h[h.length-1];
+  const v=b[2]-a[2]>5?dist(a[0],a[1],b[0],b[1])/((b[2]-a[2])/1000):0;
+  S.carry=null;
+  if(dist(S.tin.x,S.tin.y,g.tx,g.ty)<P.dropR){
+    if(v>P.dropV){S.coal-=45;hint('乱暴！ 火種がつぶれかけた。そっと置いて',1600);buzz(80);resetTin()}
+    else{S.tin.x=g.tx;S.tin.y=g.ty;S.tin.placed=true;S.phase='smolder';S.ember=25;setHud();buzz(40);hint('うまく添えた！ 煙が出てきた',1200)}
+  }
+}
+function resetTin(){const g=geo();S.tin={x:g.sx,y:g.sy,placed:false}}
+function burn(x,y,msg){
+  if(!S||S.phase==='done'||S.phase==='fail')return;
+  if(S.burnFx&&S.t-S.burnFx.t0<1)return;
+  S.burns++;S.t+=P.burnPenalty;S.burnFx={x,y,t0:S.t};
+  const f=$('burnfx');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  buzz([120,40,120]);
+  if(S.carry){S.carry=null;resetTin()}
+  if(S.burns>=P.maxBurns){fail();return}
+  hint(`あちっ！ ${msg} やけど ${S.burns}/${P.maxBurns}（+${P.burnPenalty}秒）`,1800);
+}
+
 /* ===== 指で息（マイクなし） ===== */
 const pad=$('pad');
 const padMove=e=>{const r=pad.getBoundingClientRect();padLvl=clamp(1-(e.clientY-r.top)/r.height)};
@@ -324,15 +378,25 @@ pad.addEventListener('pointermove',e=>{if(padOn)padMove(e)});
 
 /* ===== 進行 ===== */
 function update(dt){
-  if(!S||!['rub','smolder','ignite'].includes(S.phase))return;
+  if(!S||!['rub','tinder','smolder','ignite'].includes(S.phase))return;
   S.t+=dt;$('timer').textContent=S.t.toFixed(2);
   if(S.phase==='rub'){
     S.rubTime+=dt;
-    if(S.heat>=100){S.phase='smolder';S.ember=25;setHud();buzz(40);return}
+    if(S.heat>=100){S.phase='tinder';S.coal=100;if(!S.tin)resetTin();setHud();buzz(40);return}
     const idle=S.t-S.lastStroke>.6;
     S.heat=Math.max(0,S.heat-(idle?P.heatIdle:P.heatDecay+S.heat*P.heatDecayHot)*dt);
     if(idle&&S.t>1.5)hint('手を止めると冷めてしまう！');
     $('fHeat').style.width=S.heat+'%';
+    return;
+  }
+  if(S.phase==='tinder'){
+    S.tnTime+=dt;S.coal-=P.coalDecay*dt;$('fCoal').style.width=clamp(S.coal/100)*100+'%';
+    if(S.carry){const g=geo();
+      if(dist(S.tin.x,S.tin.y,g.tx,g.ty)<P.dropR){S.carry.over+=dt;hint('ここで指をそっと離して');
+        if(S.carry.over>P.holdBurn){burn(S.tin.x,S.tin.y,'火種の上で手を止めすぎた！')}}
+      else S.carry.over=0}
+    else if(S.coal<35)hint('急いで！ 火種が冷めてきた');
+    if(S.coal<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;S.carry=null;resetTin();setHud();hint('火種が冷めた… もう一度こすろう',1800);buzz([80,60,80])}
     return;
   }
   const l=readLevel();
@@ -346,7 +410,7 @@ function update(dt){
     else{S.ember-=P.emberBlow*dt;hint('強すぎ！ 火種が散る！')}
     $('fProg').style.width=clamp(S.ember/100)*100+'%';
     if(S.ember>=100){S.phase='ignite';S.flame=8;setHud();buzz(40)}
-    else if(S.ember<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
+    else if(S.ember<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;resetTin();setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
   }else if(S.phase==='ignite'){
     S.igTime+=dt;
     const target=P.rampFrom+(P.rampTo-P.rampFrom)*clamp(S.flame/100);
@@ -361,6 +425,13 @@ function update(dt){
     else if(S.flame<=0){S.phase='smolder';S.ember=P.setbackEmber;S.setbacks++;setHud();hint('炎が消えかけた… 弱く吹いて火種を育て直そう',1800)}
   }
 }
+function fail(){
+  S.phase='fail';setHud();
+  $('resTitle').textContent='やけどでリタイア…';$('resTime').textContent='記録なし';
+  $('resBest').textContent='火種や炎には直接さわらないこと。';
+  $('resTable').innerHTML=[['やけど',S.burns+'回'],['経過時間',S.t.toFixed(1)+'秒']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+  setTimeout(()=>show('ovResult'),1200);
+}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function finish(){
   S.phase='done';setHud();buzz([60,40,200]);
@@ -370,9 +441,9 @@ function finish(){
   $('resTitle').textContent='着火成功！';
   $('resTime').textContent=t.toFixed(2)+'秒';
   $('resBest').textContent=(isBest?'ベスト更新！ ':'ベスト '+best.toFixed(2)+'秒 ')+(diff==='hard'?'上級・':'ふつう・')+(mode==='mic'?'マイク':'指で代用');
-  const rows=[['こする',S.rubTime.toFixed(1)+'秒'],['　こすりの正確さ',S.strokes?Math.round(S.qSum/S.strokes*100)+'%':'—'],
+  const rows=[['こする',S.rubTime.toFixed(1)+'秒'],['　こすりの正確さ',S.strokes?Math.round(S.qSum/S.strokes*100)+'%':'—'],['麻紐を添える',S.tnTime.toFixed(1)+'秒'],
     ['弱く吹く',S.smTime.toFixed(1)+'秒'],['　弱さの正確さ',pct(S.smIn,S.smAll)],
-    ['強く吹く',S.igTime.toFixed(1)+'秒'],['　強め方の正確さ',pct(S.igIn,S.igAll)],['やり直し回数',S.setbacks+'回']];
+    ['強く吹く',S.igTime.toFixed(1)+'秒'],['　強め方の正確さ',pct(S.igIn,S.igAll)],['やり直し回数',S.setbacks+'回'],['やけど',S.burns?`${S.burns}回（+${S.burns*P.burnPenalty}秒）`:'なし']];
   $('resTable').innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
   setTimeout(()=>show('ovResult'),1400);
 }
@@ -403,36 +474,45 @@ function draw(dt){
   const st=S||{heat:0,ember:0,flame:0,phase:'ready',spin:0,spinV:0,handX:W/2};
   const bx=W/2,by=H*.7,bw=Math.min(W*.8,420),bh=38;
   // 光
-  const glow=st.phase==='rub'?st.heat/100*.3:st.phase==='smolder'?.3+st.ember/100*.4:st.phase==='ignite'||st.phase==='done'?.7+(st.phase==='done'?1:st.flame/100)*.8:0;
+  const glow=st.phase==='rub'?st.heat/100*.3:st.phase==='tinder'?.3*clamp(st.coal/100):st.phase==='smolder'?.3+st.ember/100*.4:st.phase==='ignite'||st.phase==='done'?.7+(st.phase==='done'?1:st.flame/100)*.8:0;
   if(glow>0){const rg=cx.createRadialGradient(bx,by,10,bx,by,Math.max(W,H)*.6*glow+40);rg.addColorStop(0,`rgba(255,140,40,${.45*Math.min(glow,1)})`);rg.addColorStop(1,'rgba(255,120,30,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H)}
   // 火きり板
   cx.fillStyle='#000a';cx.beginPath();cx.ellipse(bx,by+bh+6,bw*.55,12,0,0,7);cx.fill();
   const wg=cx.createLinearGradient(0,by,0,by+bh);wg.addColorStop(0,'#c08a52');wg.addColorStop(1,'#7a5230');
   cx.fillStyle=wg;rr(bx-bw/2,by,bw,bh,8);cx.fill();
   cx.strokeStyle='#5d3d22';cx.lineWidth=1;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(bx-bw/2+10,by+i*bh/4);cx.lineTo(bx+bw/2-10,by+i*bh/4+((i%2)?2:-2));cx.stroke()}
-  // 火口（ほくち）
-  cx.fillStyle='#a88a55';for(let i=0;i<14;i++){cx.beginPath();cx.ellipse(bx+(i-7)*6,by+bh+4+(i%3)*3,14,4,i,0,7);cx.fill()}
-  // 火種
-  const emb=st.phase==='rub'?st.heat/100*.5:st.phase==='smolder'?.5+st.ember/200:1;
-  if(emb>.05){const eg=cx.createRadialGradient(bx,by+4,1,bx,by+4,26);eg.addColorStop(0,`rgba(255,${200-emb*80},80,${emb})`);eg.addColorStop(1,'rgba(255,60,0,0)');cx.fillStyle=eg;cx.beginPath();cx.arc(bx,by+4,26,0,7);cx.fill()}
-  // 火きり棒と手（こすり中）
+  const G=geo();
+  const lit=st.phase==='smolder'||st.phase==='ignite'||st.phase==='done';
+  // 削れた木の粉と火種（板の切り込み）
+  if(st.phase!=='ready'){cx.fillStyle='#2b1a10';cx.beginPath();cx.ellipse(G.ex,G.ey+2,16,6,0,0,7);cx.fill()}
+  const emb=st.phase==='rub'?st.heat/100*.5:st.phase==='tinder'?.45+.55*clamp(st.coal/100)*(.85+.15*Math.sin(acc*8)):0;
+  if(emb>.05){const eg=cx.createRadialGradient(G.ex,G.ey,1,G.ex,G.ey,26);eg.addColorStop(0,`rgba(255,${200-emb*80},80,${emb})`);eg.addColorStop(1,'rgba(255,60,0,0)');cx.fillStyle=eg;cx.beginPath();cx.arc(G.ex,G.ey,26,0,7);cx.fill()}
+  // 置き場所の目印
+  if(st.phase==='tinder'){cx.setLineDash([6,6]);cx.strokeStyle=`rgba(255,200,120,${.4+.3*Math.sin(acc*5)})`;cx.lineWidth=2;cx.beginPath();cx.arc(G.tx,G.ty,P.dropR,0,7);cx.stroke();cx.setLineDash([])}
+  // 麻紐（ほぐした火口）
+  if(S&&st.tin)drawTinder(st.tin.x,st.tin.y,lit?clamp(st.phase==='smolder'?st.ember/100:1):0,!!st.carry);
+  else if(!S)drawTinder(G.sx,G.sy,0,false);
+  // 火きり棒と手（横から見た図）
   if(st.phase==='rub'||st.phase==='ready'){
     S&&(S.spin+=S.spinV*dt*.02);
-    const sw=16,top=H*.30;
-    cx.fillStyle='#d8b27a';rr(bx-sw/2,top,sw,by-top+2,6);cx.fill();
-    cx.save();cx.beginPath();cx.rect(bx-sw/2,top,sw,by-top);cx.clip();cx.strokeStyle='#8a6438';cx.lineWidth=2;
-    for(let y=top-40;y<by;y+=22){const o=((st.spin||0)*30%22+22)%22;cx.beginPath();cx.moveTo(bx-sw/2,y+o);cx.lineTo(bx+sw/2,y+o+10);cx.stroke()}cx.restore();
-    const off=clamp(((st.handX||bx)-bx)/(Math.min(W,560)/2),-1,1)*30,hy=H*.42;
-    cx.fillStyle='#e8b48c';rr(bx-sw/2-58+off,hy,58,90,26);cx.fill();rr(bx+sw/2-off,hy,58,90,26);cx.fill();
-    cx.fillStyle='#d49c74';rr(bx-sw/2-14+off,hy+8,14,74,7);cx.fill();rr(bx+sw/2-off,hy+8,14,74,7);cx.fill();
-    if(!S||st.phase==='ready'){cx.fillStyle='#ffffffb0';cx.font='800 15px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText('← 左右にこする →',bx,H*.6)}
+    const sw=16,top=H*.22;
+    const off=clamp(((st.handX||G.bx)-G.bx)/(Math.min(W,560)/2),-1,1)*34,hy=H*.42,k=clamp(W/390,.85,1.25);
+    drawHand(G.bx-off,hy,k,true);
+    cx.fillStyle='#d8b27a';rr(G.bx-sw/2,top,sw,G.by-top+2,6);cx.fill();
+    cx.save();cx.beginPath();cx.rect(G.bx-sw/2,top,sw,G.by-top);cx.clip();cx.strokeStyle='#8a6438';cx.lineWidth=2;
+    for(let y=top-40;y<G.by;y+=22){const o=((st.spin||0)*30%22+22)%22;cx.beginPath();cx.moveTo(G.bx-sw/2,y+o);cx.lineTo(G.bx+sw/2,y+o+10);cx.stroke()}cx.restore();
+    drawHand(G.bx+off,hy,k,false);
+    if(!S||st.phase==='ready'){cx.fillStyle='#ffffffc0';cx.font='800 15px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText('← 左右にこする →',G.bx,H*.19)}
   }
+  // やけどの印
+  if(S&&S.burnFx&&S.t-S.burnFx.t0<1.2){const k2=(S.t-S.burnFx.t0)/1.2;cx.fillStyle=`rgba(255,90,60,${1-k2})`;cx.font='800 28px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText('あちっ！',S.burnFx.x,S.burnFx.y-40-k2*30)}
   // パーティクル生成
   if(S){
-    const smokeRate=st.phase==='rub'?clamp((st.heat-40)/60)*10:st.phase==='smolder'?8:st.phase==='ignite'?4:0;
-    if(Math.random()<smokeRate*dt)spawn('smoke',bx,by);
-    if(st.phase==='ignite'||st.phase==='done'){const n=(st.phase==='done'?40:8+st.flame*.35)*dt;for(let i=0;i<n+Math.random();i++)spawn('flame',bx,by+8)}
-    if((st.phase==='smolder'&&lvl>P.weakMin)||st.phase==='ignite'){if(Math.random()<lvl*20*dt)spawn('spark',bx,by)}
+    const ox=st.phase==='rub'||st.phase==='tinder'?G.ex:G.tx,oy=st.phase==='rub'||st.phase==='tinder'?G.ey:G.ty-6;
+    const smokeRate=st.phase==='rub'?clamp((st.heat-40)/60)*10:st.phase==='tinder'?5:st.phase==='smolder'?8:st.phase==='ignite'?4:0;
+    if(Math.random()<smokeRate*dt)spawn('smoke',ox,oy);
+    if(st.phase==='ignite'||st.phase==='done'){const n=(st.phase==='done'?40:8+st.flame*.35)*dt;for(let i=0;i<n+Math.random();i++)spawn('flame',ox,oy)}
+    if((st.phase==='smolder'&&lvl>P.weakMin)||st.phase==='ignite'){if(Math.random()<lvl*20*dt)spawn('spark',ox,oy)}
   }
   cx.globalCompositeOperation='source-over';
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;if(p.life>p.max){parts.splice(i,1);continue}
@@ -443,6 +523,38 @@ function draw(dt){
     if(p.type==='flame'){const c=k<.3?'255,220,120':k<.6?'255,140,40':'200,50,20';cx.fillStyle=`rgba(${c},${.55*(1-k)})`;cx.beginPath();cx.arc(p.x,p.y,p.r*(1-k*.5),0,7);cx.fill()}
     else if(p.type==='spark'){p.vy+=60*dt;cx.fillStyle=`rgba(255,180,60,${1-k})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
   cx.globalCompositeOperation='source-over';
+}
+const strands=Array.from({length:90},(_,i)=>({a:Math.random()*Math.PI*2,r:Math.random()*.9,l:10+Math.random()*22,c:Math.random()*1.6-.8,t:['#d9c08a','#c8a86a','#e6d3a3','#b8955a'][i%4]}));
+function drawTinder(x,y,heat,up){
+  const R=34;
+  cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x,y+(up?30:14),R*.95,8,0,0,7);cx.fill();
+  cx.fillStyle='#8f7446';cx.beginPath();cx.ellipse(x,y,R*.8,R*.45,0,0,7);cx.fill();
+  cx.lineCap='round';cx.lineWidth=1.5;
+  for(const q of strands){const sx=x+Math.cos(q.a)*q.r*R*.85,sy=y+Math.sin(q.a)*q.r*R*.45,ex=sx+Math.cos(q.a+q.c)*q.l,ey=sy+Math.sin(q.a+q.c)*q.l*.55;
+    cx.strokeStyle=q.t;cx.beginPath();cx.moveTo(sx,sy);cx.quadraticCurveTo(sx+(ex-sx)*.5+q.c*6,sy+(ey-sy)*.5-4,ex,ey);cx.stroke()}
+  if(heat>0){cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(x,y,2,x,y,R*(.6+heat*.8));
+    g.addColorStop(0,`rgba(255,170,60,${.25+heat*.6})`);g.addColorStop(.5,`rgba(255,90,20,${.2+heat*.3})`);g.addColorStop(1,'rgba(255,60,0,0)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*(.6+heat*.8),0,7);cx.fill();cx.globalCompositeOperation='source-over'}
+}
+function drawHand(x,y,k,back){
+  // 横から見た手：手の甲・指・親指・前腕。back=奥の手（暗く、左右反転）
+  cx.save();cx.translate(x,y);cx.scale(back?-k:k,k);
+  const skin=back?'#9c6b4f':'#e9b58f',shade=back?'#855a42':'#d39b76',line=back?'#6e4a37':'#b98262';
+  // 前腕
+  cx.fillStyle=shade;cx.beginPath();cx.moveTo(-26,30);cx.lineTo(26,30);cx.lineTo(70,150);cx.lineTo(20,160);cx.closePath();cx.fill();
+  // 親指（手前側に少し見える）
+  cx.fillStyle=skin;cx.save();cx.translate(-30,4);cx.rotate(-.5);rr(-8,-34,16,40,8);cx.fill();cx.restore();
+  // 指4本
+  const fl=[44,52,50,40];
+  for(let i=0;i<4;i++){const fx=-21+i*14;cx.fillStyle=skin;rr(fx-6.5,-8-fl[i],13,fl[i]+10,6.5);cx.fill();
+    cx.fillStyle=back?'#b58669':'#f6d2bb';rr(fx-4.5,-6-fl[i],9,10,4);cx.fill();
+    cx.strokeStyle=line;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(fx-3,-fl[i]*.45);cx.lineTo(fx+3,-fl[i]*.45);cx.stroke()}
+  // 手の甲
+  cx.fillStyle=skin;rr(-30,-12,60,50,18);cx.fill();
+  cx.strokeStyle=line;cx.lineWidth=1.4;
+  for(let i=0;i<4;i++){const fx=-21+i*14;cx.beginPath();cx.arc(fx,-8,4,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
+  cx.globalAlpha=.35;cx.beginPath();cx.moveTo(-14,4);cx.lineTo(-10,26);cx.moveTo(0,4);cx.lineTo(0,28);cx.moveTo(14,4);cx.lineTo(10,26);cx.stroke();cx.globalAlpha=1;
+  cx.restore();
 }
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 requestAnimationFrame(frame);
