@@ -64,6 +64,7 @@ window.I18N = {
     rankNote: '不正が疑われる記録は削除することがあります。', rankYou: 'あなた', close: '閉じる',
     pWeek: '今週', pMonth: '今月', pAll: '全期間', world: '世界', country: '国・地域', noCountry: '選ばない', resetIn: 'リセットまで {d}日{h}時間', myRank: 'あなた：{r}位 ／ {n}人中', rankDone2: '登録しました！ 今週 {w}位 ／ 全期間 {a}位',
     share: '結果をシェア', shareText: '🔥 火おこしチャレンジで {t} で着火！（{d}・{m}）', shareRank: '今週 世界{w}位', shareCall: 'あなたは何秒で火をおこせる？', shareTag: '#火おこしチャレンジ', copyLink: 'コピー', copied: 'コピーしました', vsBanner: '挑戦状！ {t}（{d}・{m}）を超えられるか？', vsWin: '挑戦状の {t} に勝った！', vsLose: '挑戦状の {t} まで、あと {x}…', nameShown: 'ランキングでの表示：{n}',
+    howTo: '遊び方', majorC: '主要な国・地域', allC: 'すべての国・地域', weekTop: '今週の1位：{n}　{t}',
     retry: 'もう一度', menu: 'タイトルへ'
   },
 
@@ -126,6 +127,7 @@ window.I18N = {
     rankNote: 'Records suspected of cheating may be removed.', rankYou: 'You', close: 'Close',
     pWeek: 'This week', pMonth: 'This month', pAll: 'All time', world: 'World', country: 'Country/region', noCountry: 'Prefer not to say', resetIn: 'Resets in {d}d {h}h', myRank: 'You: #{r} of {n}', rankDone2: 'Submitted! This week #{w} / All time #{a}',
     share: 'Share result', shareText: '🔥 I made fire in {t} in Fire by Friction! ({d} · {m})', shareRank: 'This week: world #{w}', shareCall: 'How fast can you make fire?', shareTag: '#FireByFriction', copyLink: 'Copy', copied: 'Copied', vsBanner: 'Challenge! Can you beat {t} ({d} · {m})?', vsWin: 'You beat the challenge time of {t}!', vsLose: '{x} short of the challenge time {t}…', nameShown: 'Shown in ranking as: {n}',
+    howTo: 'How to play', majorC: 'Popular', allC: 'All countries/regions', weekTop: 'This week’s #1: {n}  {t}',
     retry: 'Try again', menu: 'Title'
   },
   'zh-Hans': {
@@ -161,7 +163,8 @@ window.I18N = {
     rankBtn: "世界排行榜", rankName: "昵称", rankSubmit: "登记到排行榜", rankSending: "发送中…", rankDone: "登记成功！第{r}名", rankErr: "发送失败，请检查网络",
     rankLoading: "加载中…", rankEmpty: "暂无记录", rankLoadErr: "无法加载排行榜", rankNameReq: "请输入昵称", rankNote: "疑似作弊的记录可能会被删除。", rankYou: "你", close: "关闭",
     pWeek: "本周", pMonth: "本月", pAll: "总榜", world: "全球", country: "国家/地区", noCountry: "不选择", resetIn: "{d}天{h}小时后重置", myRank: "你：第{r}名／共{n}人", rankDone2: "登记成功！本周第{w}名／总榜第{a}名",
-    share: "分享结果", shareText: "🔥 我在「钻木取火挑战」用 {t} 点着了火！（{d}·{m}）", shareRank: "本周全球第{w}名", shareCall: "你几秒能生起火？", shareTag: "#钻木取火挑战", copyLink: "复制", copied: "已复制", vsBanner: "挑战书！能超过 {t}（{d}·{m}）吗？", vsWin: "战胜了挑战书的 {t}！", vsLose: "距离挑战书的 {t} 还差 {x}…", nameShown: "排行榜显示为：{n}"
+    share: "分享结果", shareText: "🔥 我在「钻木取火挑战」用 {t} 点着了火！（{d}·{m}）", shareRank: "本周全球第{w}名", shareCall: "你几秒能生起火？", shareTag: "#钻木取火挑战", copyLink: "复制", copied: "已复制", vsBanner: "挑战书！能超过 {t}（{d}·{m}）吗？", vsWin: "战胜了挑战书的 {t}！", vsLose: "距离挑战书的 {t} 还差 {x}…", nameShown: "排行榜显示为：{n}",
+    howTo: "玩法", majorC: "主要国家/地区", allC: "全部国家/地区", weekTop: "本周第1名：{n}　{t}"
   },
 
   'zh-Hant': {
@@ -197,7 +200,8 @@ window.I18N = {
     rankBtn: "世界排行榜", rankName: "暱稱", rankSubmit: "登錄到排行榜", rankSending: "傳送中…", rankDone: "登錄成功！第{r}名", rankErr: "傳送失敗，請檢查網路",
     rankLoading: "載入中…", rankEmpty: "尚無紀錄", rankLoadErr: "無法載入排行榜", rankNameReq: "請輸入暱稱", rankNote: "疑似作弊的紀錄可能會被刪除。", rankYou: "你", close: "關閉",
     pWeek: "本週", pMonth: "本月", pAll: "總榜", world: "全球", country: "國家/地區", noCountry: "不選擇", resetIn: "{d}天{h}小時後重置", myRank: "你：第{r}名／共{n}人", rankDone2: "登錄成功！本週第{w}名／總榜第{a}名",
-    share: "分享結果", shareText: "🔥 我在「鑽木取火挑戰」用 {t} 點著了火！（{d}·{m}）", shareRank: "本週全球第{w}名", shareCall: "你幾秒能生起火？", shareTag: "#鑽木取火挑戰", copyLink: "複製", copied: "已複製", vsBanner: "挑戰書！能超過 {t}（{d}·{m}）嗎？", vsWin: "戰勝了挑戰書的 {t}！", vsLose: "距離挑戰書的 {t} 還差 {x}…", nameShown: "排行榜顯示為：{n}"
+    share: "分享結果", shareText: "🔥 我在「鑽木取火挑戰」用 {t} 點著了火！（{d}·{m}）", shareRank: "本週全球第{w}名", shareCall: "你幾秒能生起火？", shareTag: "#鑽木取火挑戰", copyLink: "複製", copied: "已複製", vsBanner: "挑戰書！能超過 {t}（{d}·{m}）嗎？", vsWin: "戰勝了挑戰書的 {t}！", vsLose: "距離挑戰書的 {t} 還差 {x}…", nameShown: "排行榜顯示為：{n}",
+    howTo: "玩法", majorC: "主要國家/地區", allC: "全部國家/地區", weekTop: "本週第1名：{n}　{t}"
   },
 
   ko: {
@@ -233,7 +237,8 @@ window.I18N = {
     rankBtn: "세계 랭킹", rankName: "닉네임", rankSubmit: "랭킹에 등록", rankSending: "전송 중…", rankDone: "등록 완료! {r}위", rankErr: "전송하지 못했습니다. 연결을 확인하세요",
     rankLoading: "불러오는 중…", rankEmpty: "아직 기록이 없습니다", rankLoadErr: "랭킹을 불러오지 못했습니다", rankNameReq: "닉네임을 입력하세요", rankNote: "부정이 의심되는 기록은 삭제될 수 있습니다.", rankYou: "나", close: "닫기",
     pWeek: "이번 주", pMonth: "이번 달", pAll: "전체", world: "세계", country: "국가/지역", noCountry: "선택 안 함", resetIn: "초기화까지 {d}일 {h}시간", myRank: "나: {n}명 중 {r}위", rankDone2: "등록 완료! 이번 주 {w}위 / 전체 {a}위",
-    share: "결과 공유", shareText: "🔥 불 피우기 챌린지에서 {t} 만에 불을 피웠다! ({d}·{m})", shareRank: "이번 주 세계 {w}위", shareCall: "당신은 몇 초 만에 불을 피울 수 있나요?", shareTag: "#불피우기챌린지", copyLink: "복사", copied: "복사했습니다", vsBanner: "도전장! {t} ({d}·{m})를 넘을 수 있을까?", vsWin: "도전장의 {t}를 이겼다!", vsLose: "도전장의 {t}까지 {x} 모자랐다…", nameShown: "랭킹 표시: {n}"
+    share: "결과 공유", shareText: "🔥 불 피우기 챌린지에서 {t} 만에 불을 피웠다! ({d}·{m})", shareRank: "이번 주 세계 {w}위", shareCall: "당신은 몇 초 만에 불을 피울 수 있나요?", shareTag: "#불피우기챌린지", copyLink: "복사", copied: "복사했습니다", vsBanner: "도전장! {t} ({d}·{m})를 넘을 수 있을까?", vsWin: "도전장의 {t}를 이겼다!", vsLose: "도전장의 {t}까지 {x} 모자랐다…", nameShown: "랭킹 표시: {n}",
+    howTo: "플레이 방법", majorC: "주요 국가/지역", allC: "모든 국가/지역", weekTop: "이번 주 1위: {n}  {t}"
   },
 
   es: {
@@ -269,7 +274,8 @@ window.I18N = {
     rankBtn: "Ranking mundial", rankName: "Apodo", rankSubmit: "Enviar al ranking", rankSending: "Enviando…", rankDone: "¡Enviado! Puesto n.º {r}", rankErr: "No se pudo enviar. Revisa tu conexión",
     rankLoading: "Cargando…", rankEmpty: "Aún no hay registros", rankLoadErr: "No se pudo cargar el ranking", rankNameReq: "Escribe un apodo", rankNote: "Podemos eliminar registros sospechosos de trampa.", rankYou: "Tú", close: "Cerrar",
     pWeek: "Esta semana", pMonth: "Este mes", pAll: "Histórico", world: "Mundo", country: "País/región", noCountry: "Prefiero no decirlo", resetIn: "Se reinicia en {d} d {h} h", myRank: "Tú: n.º {r} de {n}", rankDone2: "¡Enviado! Semana n.º {w} / Histórico n.º {a}",
-    share: "Compartir resultado", shareText: "🔥 ¡Hice fuego en {t} en Fuego por fricción! ({d} · {m})", shareRank: "Esta semana: n.º {w} mundial", shareCall: "¿En cuánto tiempo puedes hacer fuego?", shareTag: "#FireByFriction", copyLink: "Copiar", copied: "Copiado", vsBanner: "¡Reto! ¿Puedes superar {t} ({d} · {m})?", vsWin: "¡Superaste el reto de {t}!", vsLose: "Te faltaron {x} para el reto de {t}…", nameShown: "En el ranking aparecerás como: {n}"
+    share: "Compartir resultado", shareText: "🔥 ¡Hice fuego en {t} en Fuego por fricción! ({d} · {m})", shareRank: "Esta semana: n.º {w} mundial", shareCall: "¿En cuánto tiempo puedes hacer fuego?", shareTag: "#FireByFriction", copyLink: "Copiar", copied: "Copiado", vsBanner: "¡Reto! ¿Puedes superar {t} ({d} · {m})?", vsWin: "¡Superaste el reto de {t}!", vsLose: "Te faltaron {x} para el reto de {t}…", nameShown: "En el ranking aparecerás como: {n}",
+    howTo: "Cómo jugar", majorC: "Principales", allC: "Todos los países/regiones", weekTop: "N.º 1 de la semana: {n}  {t}"
   },
 
   pt: {
@@ -305,7 +311,8 @@ window.I18N = {
     rankBtn: "Ranking mundial", rankName: "Apelido", rankSubmit: "Enviar ao ranking", rankSending: "Enviando…", rankDone: "Enviado! {r}º lugar", rankErr: "Não foi possível enviar. Verifique a conexão",
     rankLoading: "Carregando…", rankEmpty: "Ainda não há registros", rankLoadErr: "Não foi possível carregar o ranking", rankNameReq: "Digite um apelido", rankNote: "Registros suspeitos de trapaça podem ser removidos.", rankYou: "Você", close: "Fechar",
     pWeek: "Esta semana", pMonth: "Este mês", pAll: "Geral", world: "Mundo", country: "País/região", noCountry: "Prefiro não informar", resetIn: "Reinicia em {d}d {h}h", myRank: "Você: {r}º de {n}", rankDone2: "Enviado! Semana {w}º / Geral {a}º",
-    share: "Compartilhar", shareText: "🔥 Fiz fogo em {t} no Fogo por fricção! ({d} · {m})", shareRank: "Esta semana: {w}º no mundo", shareCall: "Em quanto tempo você faz fogo?", shareTag: "#FireByFriction", copyLink: "Copiar", copied: "Copiado", vsBanner: "Desafio! Consegue bater {t} ({d} · {m})?", vsWin: "Você bateu o desafio de {t}!", vsLose: "Faltou {x} para o desafio de {t}…", nameShown: "No ranking aparece como: {n}"
+    share: "Compartilhar", shareText: "🔥 Fiz fogo em {t} no Fogo por fricção! ({d} · {m})", shareRank: "Esta semana: {w}º no mundo", shareCall: "Em quanto tempo você faz fogo?", shareTag: "#FireByFriction", copyLink: "Copiar", copied: "Copiado", vsBanner: "Desafio! Consegue bater {t} ({d} · {m})?", vsWin: "Você bateu o desafio de {t}!", vsLose: "Faltou {x} para o desafio de {t}…", nameShown: "No ranking aparece como: {n}",
+    howTo: "Como jogar", majorC: "Principais", allC: "Todos os países/regiões", weekTop: "1º da semana: {n}  {t}"
   },
 
   fr: {
@@ -341,7 +348,8 @@ window.I18N = {
     rankBtn: "Classement mondial", rankName: "Pseudo", rankSubmit: "Envoyer au classement", rankSending: "Envoi…", rankDone: "Envoyé ! Place n° {r}", rankErr: "Échec de l’envoi. Vérifiez votre connexion",
     rankLoading: "Chargement…", rankEmpty: "Aucun record pour l’instant", rankLoadErr: "Impossible de charger le classement", rankNameReq: "Saisissez un pseudo", rankNote: "Les records suspects de triche peuvent être supprimés.", rankYou: "Vous", close: "Fermer",
     pWeek: "Cette semaine", pMonth: "Ce mois-ci", pAll: "Tous les temps", world: "Monde", country: "Pays/région", noCountry: "Ne pas préciser", resetIn: "Réinitialisation dans {d} j {h} h", myRank: "Vous : n° {r} sur {n}", rankDone2: "Envoyé ! Semaine n° {w} / Tous les temps n° {a}",
-    share: "Partager", shareText: "🔥 J’ai allumé un feu en {t} dans Feu par friction ! ({d} · {m})", shareRank: "Cette semaine : n° {w} mondial", shareCall: "En combien de temps ferez-vous du feu ?", shareTag: "#FireByFriction", copyLink: "Copier", copied: "Copié", vsBanner: "Défi ! Battrez-vous {t} ({d} · {m}) ?", vsWin: "Défi de {t} battu !", vsLose: "Il manquait {x} pour battre {t}…", nameShown: "Affiché dans le classement : {n}"
+    share: "Partager", shareText: "🔥 J’ai allumé un feu en {t} dans Feu par friction ! ({d} · {m})", shareRank: "Cette semaine : n° {w} mondial", shareCall: "En combien de temps ferez-vous du feu ?", shareTag: "#FireByFriction", copyLink: "Copier", copied: "Copié", vsBanner: "Défi ! Battrez-vous {t} ({d} · {m}) ?", vsWin: "Défi de {t} battu !", vsLose: "Il manquait {x} pour battre {t}…", nameShown: "Affiché dans le classement : {n}",
+    howTo: "Comment jouer", majorC: "Principaux", allC: "Tous les pays/régions", weekTop: "N° 1 de la semaine : {n}  {t}"
   },
 
   de: {
@@ -377,7 +385,8 @@ window.I18N = {
     rankBtn: "Weltrangliste", rankName: "Spitzname", rankSubmit: "In Rangliste eintragen", rankSending: "Wird gesendet…", rankDone: "Eingetragen! Platz {r}", rankErr: "Senden fehlgeschlagen. Prüfe deine Verbindung",
     rankLoading: "Wird geladen…", rankEmpty: "Noch keine Einträge", rankLoadErr: "Rangliste konnte nicht geladen werden", rankNameReq: "Bitte Spitznamen eingeben", rankNote: "Einträge mit Verdacht auf Schummeln können gelöscht werden.", rankYou: "Du", close: "Schließen",
     pWeek: "Diese Woche", pMonth: "Dieser Monat", pAll: "Gesamt", world: "Welt", country: "Land/Region", noCountry: "Keine Angabe", resetIn: "Zurücksetzung in {d} T {h} Std.", myRank: "Du: Platz {r} von {n}", rankDone2: "Eingetragen! Woche: Platz {w} / Gesamt: Platz {a}",
-    share: "Ergebnis teilen", shareText: "🔥 Ich habe in {t} Feuer gemacht – Feuer durch Reibung! ({d} · {m})", shareRank: "Diese Woche: Welt-Platz {w}", shareCall: "Wie schnell machst du Feuer?", shareTag: "#FireByFriction", copyLink: "Kopieren", copied: "Kopiert", vsBanner: "Herausforderung! Schaffst du {t} ({d} · {m})?", vsWin: "Herausforderung {t} geschlagen!", vsLose: "{x} fehlten zur Herausforderung {t}…", nameShown: "In der Rangliste als: {n}"
+    share: "Ergebnis teilen", shareText: "🔥 Ich habe in {t} Feuer gemacht – Feuer durch Reibung! ({d} · {m})", shareRank: "Diese Woche: Welt-Platz {w}", shareCall: "Wie schnell machst du Feuer?", shareTag: "#FireByFriction", copyLink: "Kopieren", copied: "Kopiert", vsBanner: "Herausforderung! Schaffst du {t} ({d} · {m})?", vsWin: "Herausforderung {t} geschlagen!", vsLose: "{x} fehlten zur Herausforderung {t}…", nameShown: "In der Rangliste als: {n}",
+    howTo: "So wird gespielt", majorC: "Häufig gewählt", allC: "Alle Länder/Regionen", weekTop: "Platz 1 der Woche: {n}  {t}"
   },
 
   ru: {
@@ -413,7 +422,8 @@ window.I18N = {
     rankBtn: "Мировой рейтинг", rankName: "Ник", rankSubmit: "Отправить в рейтинг", rankSending: "Отправка…", rankDone: "Готово! Место {r}", rankErr: "Не удалось отправить. Проверь соединение",
     rankLoading: "Загрузка…", rankEmpty: "Пока нет результатов", rankLoadErr: "Не удалось загрузить рейтинг", rankNameReq: "Введи ник", rankNote: "Подозрительные результаты могут быть удалены.", rankYou: "Ты", close: "Закрыть",
     pWeek: "Неделя", pMonth: "Месяц", pAll: "За всё время", world: "Мир", country: "Страна/регион", noCountry: "Не указывать", resetIn: "Сброс через {d} д {h} ч", myRank: "Ты: {r} место из {n}", rankDone2: "Готово! Неделя: {w} место / всё время: {a} место",
-    share: "Поделиться", shareText: "🔥 Я добыл огонь за {t} в «Огонь трением»! ({d} · {m})", shareRank: "На этой неделе: {w} место в мире", shareCall: "А ты за сколько добудешь огонь?", shareTag: "#FireByFriction", copyLink: "Копировать", copied: "Скопировано", vsBanner: "Вызов! Сможешь побить {t} ({d} · {m})?", vsWin: "Ты побил вызов {t}!", vsLose: "До вызова {t} не хватило {x}…", nameShown: "В рейтинге: {n}"
+    share: "Поделиться", shareText: "🔥 Я добыл огонь за {t} в «Огонь трением»! ({d} · {m})", shareRank: "На этой неделе: {w} место в мире", shareCall: "А ты за сколько добудешь огонь?", shareTag: "#FireByFriction", copyLink: "Копировать", copied: "Скопировано", vsBanner: "Вызов! Сможешь побить {t} ({d} · {m})?", vsWin: "Ты побил вызов {t}!", vsLose: "До вызова {t} не хватило {x}…", nameShown: "В рейтинге: {n}",
+    howTo: "Как играть", majorC: "Основные", allC: "Все страны/регионы", weekTop: "№1 недели: {n}  {t}"
   },
 
   id: {
@@ -449,7 +459,8 @@ window.I18N = {
     rankBtn: "Peringkat dunia", rankName: "Nama panggilan", rankSubmit: "Kirim ke peringkat", rankSending: "Mengirim…", rankDone: "Terkirim! Peringkat {r}", rankErr: "Gagal mengirim. Periksa koneksimu",
     rankLoading: "Memuat…", rankEmpty: "Belum ada rekor", rankLoadErr: "Gagal memuat peringkat", rankNameReq: "Masukkan nama panggilan", rankNote: "Rekor yang diduga curang dapat dihapus.", rankYou: "Kamu", close: "Tutup",
     pWeek: "Minggu ini", pMonth: "Bulan ini", pAll: "Sepanjang masa", world: "Dunia", country: "Negara/wilayah", noCountry: "Tidak ingin memilih", resetIn: "Reset dalam {d} hari {h} jam", myRank: "Kamu: peringkat {r} dari {n}", rankDone2: "Terkirim! Minggu ini #{w} / Sepanjang masa #{a}",
-    share: "Bagikan hasil", shareText: "🔥 Aku menyalakan api dalam {t} di Api dari Gesekan! ({d} · {m})", shareRank: "Minggu ini: peringkat dunia #{w}", shareCall: "Berapa detik kamu bisa menyalakan api?", shareTag: "#FireByFriction", copyLink: "Salin", copied: "Disalin", vsBanner: "Tantangan! Bisakah kamu mengalahkan {t} ({d} · {m})?", vsWin: "Kamu mengalahkan tantangan {t}!", vsLose: "Kurang {x} lagi dari tantangan {t}…", nameShown: "Tampil di peringkat sebagai: {n}"
+    share: "Bagikan hasil", shareText: "🔥 Aku menyalakan api dalam {t} di Api dari Gesekan! ({d} · {m})", shareRank: "Minggu ini: peringkat dunia #{w}", shareCall: "Berapa detik kamu bisa menyalakan api?", shareTag: "#FireByFriction", copyLink: "Salin", copied: "Disalin", vsBanner: "Tantangan! Bisakah kamu mengalahkan {t} ({d} · {m})?", vsWin: "Kamu mengalahkan tantangan {t}!", vsLose: "Kurang {x} lagi dari tantangan {t}…", nameShown: "Tampil di peringkat sebagai: {n}",
+    howTo: "Cara bermain", majorC: "Utama", allC: "Semua negara/wilayah", weekTop: "#1 minggu ini: {n}  {t}"
   },
 
   th: {
@@ -485,7 +496,8 @@ window.I18N = {
     rankBtn: "อันดับโลก", rankName: "ชื่อเล่น", rankSubmit: "ส่งเข้าอันดับ", rankSending: "กำลังส่ง…", rankDone: "ส่งแล้ว! อันดับที่ {r}", rankErr: "ส่งไม่สำเร็จ ตรวจสอบการเชื่อมต่อ",
     rankLoading: "กำลังโหลด…", rankEmpty: "ยังไม่มีสถิติ", rankLoadErr: "โหลดอันดับไม่ได้", rankNameReq: "กรุณาใส่ชื่อเล่น", rankNote: "สถิติที่สงสัยว่าโกงอาจถูกลบ", rankYou: "คุณ", close: "ปิด",
     pWeek: "สัปดาห์นี้", pMonth: "เดือนนี้", pAll: "ตลอดกาล", world: "ทั่วโลก", country: "ประเทศ/ภูมิภาค", noCountry: "ไม่ระบุ", resetIn: "รีเซ็ตในอีก {d} วัน {h} ชม.", myRank: "คุณ: อันดับ {r} จาก {n} คน", rankDone2: "ส่งแล้ว! สัปดาห์นี้อันดับ {w} / ตลอดกาลอันดับ {a}",
-    share: "แชร์ผลลัพธ์", shareText: "🔥 ฉันก่อไฟติดใน {t} ในเกมก่อไฟด้วยแรงเสียดทาน! ({d} · {m})", shareRank: "สัปดาห์นี้อันดับโลกที่ {w}", shareCall: "คุณก่อไฟติดได้ในกี่วินาที?", shareTag: "#FireByFriction", copyLink: "คัดลอก", copied: "คัดลอกแล้ว", vsBanner: "คำท้า! ทำได้เร็วกว่า {t} ({d} · {m}) ไหม?", vsWin: "ชนะคำท้า {t} แล้ว!", vsLose: "ขาดอีก {x} จะถึงคำท้า {t}…", nameShown: "แสดงในอันดับเป็น: {n}"
+    share: "แชร์ผลลัพธ์", shareText: "🔥 ฉันก่อไฟติดใน {t} ในเกมก่อไฟด้วยแรงเสียดทาน! ({d} · {m})", shareRank: "สัปดาห์นี้อันดับโลกที่ {w}", shareCall: "คุณก่อไฟติดได้ในกี่วินาที?", shareTag: "#FireByFriction", copyLink: "คัดลอก", copied: "คัดลอกแล้ว", vsBanner: "คำท้า! ทำได้เร็วกว่า {t} ({d} · {m}) ไหม?", vsWin: "ชนะคำท้า {t} แล้ว!", vsLose: "ขาดอีก {x} จะถึงคำท้า {t}…", nameShown: "แสดงในอันดับเป็น: {n}",
+    howTo: "วิธีเล่น", majorC: "ประเทศหลัก", allC: "ทุกประเทศ/ภูมิภาค", weekTop: "อันดับ 1 สัปดาห์นี้: {n}  {t}"
   },
 
   vi: {
@@ -521,6 +533,7 @@ window.I18N = {
     rankBtn: "Bảng xếp hạng thế giới", rankName: "Biệt danh", rankSubmit: "Gửi lên bảng xếp hạng", rankSending: "Đang gửi…", rankDone: "Đã gửi! Hạng {r}", rankErr: "Gửi không thành công. Kiểm tra kết nối",
     rankLoading: "Đang tải…", rankEmpty: "Chưa có kỷ lục nào", rankLoadErr: "Không tải được bảng xếp hạng", rankNameReq: "Hãy nhập biệt danh", rankNote: "Kỷ lục nghi gian lận có thể bị xóa.", rankYou: "Bạn", close: "Đóng",
     pWeek: "Tuần này", pMonth: "Tháng này", pAll: "Mọi thời đại", world: "Thế giới", country: "Quốc gia/khu vực", noCountry: "Không chọn", resetIn: "Đặt lại sau {d} ngày {h} giờ", myRank: "Bạn: hạng {r} / {n} người", rankDone2: "Đã gửi! Tuần này hạng {w} / Mọi thời đại hạng {a}",
-    share: "Chia sẻ kết quả", shareText: "🔥 Mình đã nhóm được lửa trong {t} ở Tạo lửa bằng ma sát! ({d} · {m})", shareRank: "Tuần này: hạng {w} thế giới", shareCall: "Bạn nhóm lửa được trong bao lâu?", shareTag: "#FireByFriction", copyLink: "Sao chép", copied: "Đã sao chép", vsBanner: "Thách đấu! Bạn có vượt được {t} ({d} · {m})?", vsWin: "Bạn đã thắng thách đấu {t}!", vsLose: "Còn thiếu {x} để đạt {t}…", nameShown: "Hiển thị trên bảng xếp hạng: {n}"
+    share: "Chia sẻ kết quả", shareText: "🔥 Mình đã nhóm được lửa trong {t} ở Tạo lửa bằng ma sát! ({d} · {m})", shareRank: "Tuần này: hạng {w} thế giới", shareCall: "Bạn nhóm lửa được trong bao lâu?", shareTag: "#FireByFriction", copyLink: "Sao chép", copied: "Đã sao chép", vsBanner: "Thách đấu! Bạn có vượt được {t} ({d} · {m})?", vsWin: "Bạn đã thắng thách đấu {t}!", vsLose: "Còn thiếu {x} để đạt {t}…", nameShown: "Hiển thị trên bảng xếp hạng: {n}",
+    howTo: "Cách chơi", majorC: "Phổ biến", allC: "Tất cả quốc gia/khu vực", weekTop: "Hạng 1 tuần này: {n}  {t}"
   }
 };
