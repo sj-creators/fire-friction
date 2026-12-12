@@ -540,7 +540,8 @@ let lastRun=null;
 const cid=(()=>{let v=store.get('ff.cid',null);if(!v){v=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}));store.set('ff.cid',v)}return v})();
 async function rpc(fn,body){
   const r=await fetch(RC.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',
-    headers:{apikey:RC.anonKey,Authorization:'Bearer '+RC.anonKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    headers:Object.assign({apikey:RC.anonKey,'Content-Type':'application/json'},
+      /^eyJ/.test(RC.anonKey)?{Authorization:'Bearer '+RC.anonKey}:{}),body:JSON.stringify(body)});  // 旧形式(JWT)の anon キーのときだけ Authorization を付ける
   if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));
   return r.json();
 }

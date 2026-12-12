@@ -2,8 +2,9 @@
  * 世界ランキング設定（Supabase）
  * url と anonKey が空のあいだは、ランキングのボタンも登録欄も表示しません。
  *
- *  url     : Supabase のプロジェクトURL（Project Settings → API → Project URL、例 'https://abcdefgh.supabase.co'）
- *  anonKey : 公開用のキー（Project Settings → API Keys → anon / publishable key）
+ *  url     : Supabase のプロジェクトURL（Settings → Data API、または画面上部の Connect に表示、例 'https://abcdefgh.supabase.co'）
+ *  anonKey : 公開用のキー。Settings → API Keys の Publishable key（sb_publishable_...）、
+ *            または Legacy API Keys の anon キー（eyJ...）のどちらでもよい
  *
  * anonKey は公開されても問題ないキーです（ページのソースから誰でも見られます）。
  * 書き込みは supabase/setup.sql の関数 submit_score を通したものだけを受け付け、
