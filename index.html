@@ -8,6 +8,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="火おこしチャレンジ / Fire by Friction">
 <meta property="og:description" content="木をこすって火をおこせ。スマホで遊ぶサバイバル火おこしゲーム。">
+<!-- 独自ドメインに移したら、og:url と og:image の URL を書き換える -->
+<meta property="og:url" content="https://sj-creaters.github.io/fire-friction/">
+<meta property="og:image" content="https://sj-creaters.github.io/fire-friction/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d1420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -84,6 +89,14 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rlist .fl{margin-right:4px}
 .mine{margin:4px 0 0;font-weight:800;color:var(--ink)}
 .seg.sm{margin-top:8px}.seg.sm button{min-height:40px;font-size:15px}
+.vs{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ff5b4a22;border:1px solid #ff8a2a66;color:#ffd2a8;font-weight:800}
+.vsres{margin:6px 0 0;font-weight:800;color:#ffd2a8}
+.rlist .tg{margin-left:4px;font-size:12px;color:var(--sub);font-weight:500}
+.share{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff1a}
+.sharemain{background:linear-gradient(#5aa7ff,#2d7be0);color:#fff}
+.sharerow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.sbtn{display:grid;place-items:center;min-height:44px;margin:0;padding:6px 4px;border-radius:12px;background:#ffffff14;color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;width:auto}
+#shX{background:#000;border:1px solid #ffffff30}#shLine{background:#06c755;color:#fff}#shFb{background:#1877f2;color:#fff}
 .adbox{margin:14px -4px 0;min-height:100px;text-align:center}
 .adbox .adl{display:block;font-size:11px;color:#8d877d;margin-bottom:2px}
 .adbox .ph{display:grid;place-items:center;height:100px;border:1px dashed #ffffff40;border-radius:8px;color:#8d877d;font-size:13px}
@@ -136,6 +149,7 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
     </div>
     <p class="small" id="diffNote"></p>
     <p class="small" data-i18n="burnWarn"></p>
+    <p class="vs hide" id="vsBanner"></p>
     <p class="small" id="bestLine"></p>
     <button id="btnMic" data-i18n="playMic"></button>
     <button class="ghost" id="btnTouch" data-i18n="playTouch"></button>
@@ -163,12 +177,24 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <h2 id="resTitle"></h2>
     <div class="big" id="resTime"></div>
     <p class="small" id="resBest"></p>
+    <p class="vsres hide" id="vsRes"></p>
     <div class="res" id="resTable"></div>
     <div class="rankform hide" id="rankForm">
       <input id="rankName" maxlength="16" autocomplete="nickname" enterkeyhint="send" data-i18n-ph="rankName">
+      <p class="small" id="tagPreview"></p>
       <select id="rankCountry" class="fullsel"></select>
       <button id="btnSubmit" data-i18n="rankSubmit"></button>
       <p class="small" id="rankMsg" role="status"></p>
+    </div>
+    <div class="share hide" id="shareBox">
+      <button class="sharemain" id="btnShare" data-i18n="share"></button>
+      <div class="sharerow">
+        <a class="sbtn" id="shX" target="_blank" rel="noopener">X</a>
+        <a class="sbtn" id="shLine" target="_blank" rel="noopener">LINE</a>
+        <a class="sbtn" id="shFb" target="_blank" rel="noopener">Facebook</a>
+        <button class="sbtn" id="shCopy" data-i18n="copyLink"></button>
+      </div>
+      <p class="small" id="shareMsg" role="status"></p>
     </div>
     <button id="btnRetry" data-i18n="retry"></button>
     <button class="ghost hide" id="btnRank2" data-i18n="rankBtn"></button>
@@ -227,7 +253,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
   $('seg').setAttribute('aria-label',t('diffAria'));$('lang').setAttribute('aria-label',t('language'));
   $('lnkPrivacy').href='privacy.html?lang='+encodeURIComponent(lang);
-  setDiff(diff);setHud();buildRankSelects();if(!$('ovRank').classList.contains('hide'))loadRank();
+  setDiff(diff);setHud();buildRankSelects();renderVs();if(shareRun)prepShare();if(!$('ovRank').classList.contains('hide'))loadRank();
 }
 const sel=$('lang');
 sel.innerHTML=Object.keys(D).map(k=>`<option value="${esc(k)}">${esc(D[k]._name||k)}</option>`).join('');
@@ -531,6 +557,7 @@ function finish(){
     [t('rIg'),sec(S.igTime)],[t('rIgAcc'),pct(S.igIn,S.igAll)],[t('rSet'),t('times',{n:S.setbacks})],
     [t('rBurn'),S.burns?t('burnRow',{n:S.burns,p:S.burns*P.burnPenalty}):t('none')]]);
   lastRun={time_ms:Math.round(tm*1000),difficulty:diff,mode,burns:S.burns,setbacks:S.setbacks};prepRankForm(true);
+  shareRun={ms:lastRun.time_ms,d:diff,m:mode,w:null};prepShare();showVsResult(lastRun.time_ms);
   setTimeout(showResult,1400);
 }
 function fail(){
@@ -538,7 +565,7 @@ function fail(){
   $('resTitle').textContent=t('retire');$('resTime').textContent=t('noRecord');
   $('resBest').textContent=t('retireNote');
   $('resTable').innerHTML=rowsHtml([[t('rBurn'),t('times',{n:S.burns})],[t('rElapsed'),sec(S.t)]]);
-  lastRun=null;prepRankForm(false);
+  lastRun=null;prepRankForm(false);shareRun=null;$('shareBox').classList.add('hide');$('vsRes').classList.add('hide');
   setTimeout(showResult,1200);
 }
 function showResult(){show('ovResult');$('ovResult').scrollTop=0;fillAd('adResult','result')}
@@ -556,9 +583,14 @@ async function rpc(fn,body){
   return r.json();
 }
 if(rankOn){show('btnRank');show('btnRank2')}
+let myTag='';
+(async()=>{try{const d=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(cid)));
+  myTag=String(((d[0]<<16)|(d[1]<<8)|d[2])%10000).padStart(4,'0');updTag()}catch(e){}})();
+function updTag(){const n=$('rankName').value.replace(/\s+/g,' ').trim();$('tagPreview').textContent=n&&myTag?t('nameShown',{n:n+' #'+myTag}):''}
+$('rankName').addEventListener('input',updTag);
 function prepRankForm(ok){
   const f=$('rankForm');f.classList.toggle('hide',!(rankOn&&ok));
-  $('rankName').value=store.get('ff.name','');$('rankMsg').textContent='';
+  $('rankName').value=store.get('ff.name','');$('rankMsg').textContent='';updTag();
   const b=$('btnSubmit');b.disabled=false;b.classList.remove('hide');
 }
 async function submitRank(){
@@ -574,6 +606,7 @@ async function submitRank(){
     try{r=await rpc('submit_score',Object.assign({p_country:cty||null},body))}
     catch(e){if(!/^404/.test(e.message))throw e;r=await rpc('submit_score',body)}   // 002 未実行のときは国なしで登録
     store.set('ff.name',name);lastRun=null;b.classList.add('hide');
+    if(shareRun&&r&&typeof r==='object'&&r.week){shareRun.w=r.week;prepShare()}
     const n=v=>v==null?'—':Number(v);
     $('rankMsg').textContent=typeof r==='object'&&r?t('rankDone2',{w:n(r.week),a:n(r.all)}):t('rankDone',{r:n(r)});
   }catch(e){b.disabled=false;$('rankMsg').textContent=t('rankErr')}
@@ -606,7 +639,7 @@ function rankTabs(){
   $('rpW').setAttribute('aria-checked',rv.p==='week');$('rpM').setAttribute('aria-checked',rv.p==='month');$('rpA').setAttribute('aria-checked',rv.p==='all');
   $('rkD').value=rv.d;$('rkMd').value=rv.m;$('rkC').value=rv.c;
 }
-const rowHtml=r=>`<li class="${r.me?'me':''}"><span class="rk">${esc(r.rank)}</span><span class="nm">${r.country?`<span class="fl">${flag(r.country)}</span>`:''}${esc(r.name)}${r.me?` <span class="badge">${esc(t('rankYou'))}</span>`:''}</span><span class="tm">${esc(sec(Number(r.time_ms)/1000))}</span></li>`;
+const rowHtml=r=>`<li class="${r.me?'me':''}"><span class="rk">${esc(r.rank)}</span><span class="nm">${r.country?`<span class="fl">${flag(r.country)}</span>`:''}${esc(r.name)}${r.tag?`<span class="tg">#${esc(r.tag)}</span>`:''}${r.me?` <span class="badge">${esc(t('rankYou'))}</span>`:''}</span><span class="tm">${esc(sec(Number(r.time_ms)/1000))}</span></li>`;
 let rankReq=0;
 async function loadRank(){
   rankTabs();const ol=$('rankList'),my=++rankReq;
@@ -632,6 +665,64 @@ $('btnRank2').onclick=()=>openRank('ovResult');
 $('btnRankClose').onclick=()=>{hide('ovRank');show(rankBack||'ovTitle')};
 $('rpW').onclick=()=>{rv.p='week';loadRank()};$('rpM').onclick=()=>{rv.p='month';loadRank()};$('rpA').onclick=()=>{rv.p='all';loadRank()};
 $('rkD').onchange=e=>{rv.d=e.target.value;loadRank()};$('rkMd').onchange=e=>{rv.m=e.target.value;loadRank()};$('rkC').onchange=e=>{rv.c=e.target.value;loadRank()};
+
+/* ===== シェア・挑戦状 ===== */
+let shareRun=null,shareFile=null;
+const baseUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const QS=new URLSearchParams(location.search);
+const VS=(()=>{const ms=parseInt(QS.get('vs'),10),d=QS.get('d'),m=QS.get('m');
+  return ms>=10000&&ms<=3600000&&(d==='normal'||d==='hard')&&(m==='mic'||m==='touch')?{ms,d,m}:null})();
+if(VS)diff=VS.d;
+const modeName=m=>t(m==='mic'?'modeMic':'modeTouch');
+function renderVs(){const b=$('vsBanner');if(!VS){b.classList.add('hide');return}
+  b.textContent=t('vsBanner',{t:sec(VS.ms/1000),d:t(VS.d),m:modeName(VS.m)});b.classList.remove('hide')}
+function showVsResult(ms){const el=$('vsRes');
+  if(!VS||VS.d!==diff||VS.m!==mode){el.classList.add('hide');return}
+  el.textContent=ms<VS.ms?t('vsWin',{t:sec(VS.ms/1000)}):t('vsLose',{t:sec(VS.ms/1000),x:sec((ms-VS.ms)/1000)});el.classList.remove('hide')}
+function shareData(){
+  const r=shareRun,url=baseUrl()+`?vs=${r.ms}&d=${r.d}&m=${r.m}`;
+  const text=t('shareText',{t:sec(r.ms/1000),d:t(r.d),m:modeName(r.m)})+(r.w?' '+t('shareRank',{w:r.w}):'')+'\n'+t('shareCall')+' '+t('shareTag');
+  return {text,url};
+}
+function prepShare(){
+  if(!shareRun)return;$('shareBox').classList.remove('hide');$('shareMsg').textContent='';
+  const {text,url}=shareData(),e=encodeURIComponent;
+  $('shX').href=`https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}`;
+  $('shLine').href=`https://line.me/R/share?text=${e(text+'\n'+url)}`;
+  $('shFb').href=`https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
+  shareFile=null;makeShareImage().then(f=>{shareFile=f}).catch(()=>{});
+}
+async function makeShareImage(){
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,630);bg.addColorStop(0,'#070b14');bg.addColorStop(1,'#2a1a10');g.fillStyle=bg;g.fillRect(0,0,1200,630);
+  const gl=g.createRadialGradient(930,430,10,930,430,420);gl.addColorStop(0,'rgba(255,150,40,.85)');gl.addColorStop(.35,'rgba(255,90,20,.35)');gl.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=gl;g.fillRect(0,0,1200,630);
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<70;i++){const k=i/70,x=930+Math.sin(i*2.4)*70*(1-k),y=520-k*330,r=70*(1-k)+8;g.fillStyle=`rgba(${255},${Math.round(210-k*150)},${Math.round(90-k*80)},${.22*(1-k)+.05})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='#7a5230';g.fillRect(760,540,340,30);
+  const F='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif';
+  g.fillStyle='#ffb067';g.font='800 44px '+F;g.fillText(t('docTitle'),70,120);
+  g.fillStyle='#f6efe4';g.font='800 150px '+F;g.fillText(sec(shareRun.ms/1000),62,300);
+  g.fillStyle='#d9d1c5';g.font='800 40px '+F;g.fillText(t(shareRun.d)+' · '+modeName(shareRun.m),70,370);
+  if(shareRun.w){g.fillStyle='#ffd2a8';g.fillText(t('shareRank',{w:shareRun.w}),70,430)}
+  g.fillStyle='#b9b0a2';g.font='500 32px '+F;g.fillText(t('shareCall'),70,520);g.fillText(location.host+location.pathname.replace(/index\.html$/,''),70,570);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  return blob?new File([blob],'fire-friction.png',{type:'image/png'}):null;
+}
+$('btnShare').onclick=async()=>{
+  if(!shareRun)return;const {text,url}=shareData();
+  if(navigator.share){
+    const data={text,url};
+    if(shareFile&&navigator.canShare&&navigator.canShare({files:[shareFile]}))data.files=[shareFile];
+    try{await navigator.share(data);return}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.share({text,url});return}catch(e2){if(e2&&e2.name==='AbortError')return}}
+  }
+  copyShare();
+};
+async function copyShare(){const {text,url}=shareData(),v=text+'\n'+url;
+  try{await navigator.clipboard.writeText(v)}catch(e){const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove()}
+  $('shareMsg').textContent=t('copied');}
+$('shCopy').onclick=copyShare;
 
 /* ===== 広告（AdSense） ===== */
 const AC=window.ADS_CONFIG||{};

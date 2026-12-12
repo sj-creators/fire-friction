@@ -1,5 +1,5 @@
 -- =====================================================================
--- 追加設定 002：期間別（今週・今月・全期間）ランキング、国・地域別ランキング、自分の順位
+-- 追加設定 002：期間別（今週・今月・全期間）ランキング、国・地域別ランキング、自分の順位、識別タグ（#1234）
 -- setup.sql を実行したあとで、SQL Editor に全文を貼り付けて Run。何度実行しても大丈夫です。
 --
 -- 期間の区切りは世界共通（UTC）：
@@ -12,6 +12,17 @@ alter table public.scores add column if not exists country text
 
 create index if not exists scores_period_idx on public.scores (difficulty, mode, created_at);
 create index if not exists scores_country_idx on public.scores (difficulty, mode, country, created_at);
+
+-- 識別タグ：端末IDから作る4桁の番号（同じ名前の人を見分けるため。「たろう #4821」のように表示）
+-- ゲーム側も同じ計算（SHA-256 の先頭3バイト ÷ 10000 の余り）で自分のタグを表示する。
+create or replace function public.ff_tag(p_id uuid) returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select lpad((((get_byte(d, 0) << 16) | (get_byte(d, 1) << 8) | get_byte(d, 2)) % 10000)::text, 4, '0')
+  from (select sha256(convert_to(p_id::text, 'UTF8')) as d) x;
+$$;
 
 -- 期間の開始・終了（UTC）
 create or replace function public.ff_period_bounds(p_period text, out starts_at timestamptz, out ends_at timestamptz)
@@ -143,9 +154,9 @@ begin
     'total',   (select count(*) from ranked),
     'my_rank', (select rk from me),
     'ends_at', v_end,
-    'top', coalesce((select jsonb_agg(jsonb_build_object('rank', rk, 'name', name, 'time_ms', time_ms, 'country', country, 'me', client_id = p_client) order by rk)
+    'top', coalesce((select jsonb_agg(jsonb_build_object('rank', rk, 'name', name, 'tag', ff_tag(client_id), 'time_ms', time_ms, 'country', country, 'me', client_id = p_client) order by rk)
                      from ranked where rk <= v_lim), '[]'::jsonb),
-    'around', coalesce((select jsonb_agg(jsonb_build_object('rank', r.rk, 'name', r.name, 'time_ms', r.time_ms, 'country', r.country, 'me', r.client_id = p_client) order by r.rk)
+    'around', coalesce((select jsonb_agg(jsonb_build_object('rank', r.rk, 'name', r.name, 'tag', ff_tag(r.client_id), 'time_ms', r.time_ms, 'country', r.country, 'me', r.client_id = p_client) order by r.rk)
                         from ranked r, me where me.rk > v_lim and r.rk between me.rk - 2 and me.rk + 2), '[]'::jsonb)
   ) into v_res;
   return v_res;
@@ -153,6 +164,7 @@ end;
 $$;
 
 revoke all on function public.ff_period_bounds(text) from public;
+revoke all on function public.ff_tag(uuid) from public;
 revoke all on function public.submit_score(text, integer, text, text, integer, integer, text, uuid, text) from public;
 revoke all on function public.submit_score(text, integer, text, text, integer, integer, text, uuid) from public;
 revoke all on function public.get_board(text, text, text, text, uuid, integer) from public;
