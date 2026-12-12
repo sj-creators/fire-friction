@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>プライバシーポリシー / Privacy Policy — 火おこしチャレンジ</title>
+<meta name="description" content="火おこしチャレンジ（Fire by Friction）のプライバシーポリシー。マイクの扱い、端末への保存、広告（Google AdSense）について。">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0d1420;color:#f6efe4;font:16px/1.7 "Hiragino Maru Gothic ProN",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+h2{font-size:19px;margin:28px 0 6px;color:#ffb067}
+p,li{color:#d9d1c5}
+a{color:#ffb067}
+.lang{display:flex;gap:12px;margin:0 0 24px}
+.upd{color:#9a9287;font-size:14px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<nav class="lang"><a href="?lang=ja" data-l="ja">日本語</a><a href="?lang=en" data-l="en">English</a><a href="./">← ゲームへ / Back to game</a></nav>
+
+<section data-lang="ja">
+<h1>プライバシーポリシー</h1>
+<p class="upd">最終更新日：2026年12月12日</p>
+<p>「火おこしチャレンジ」（以下「本ゲーム」）における情報の取り扱いについて説明します。</p>
+<h2>マイクの音声</h2>
+<p>本ゲームは、息や声の強さを判定するためにマイクを使います。音声は端末の中で音の大きさを計算するだけに使い、録音・保存・外部への送信は一切行いません。マイクの使用を許可しない場合も、「マイクなし」モードで遊べます。</p>
+<h2>端末に保存する情報</h2>
+<p>ベストタイム、難易度、言語、マイク調整の結果を、お使いのブラウザ（localStorage）に保存します。これらはお使いの端末の中だけにあり、運営者を含め外部に送信されません。ブラウザのサイトデータを削除すると消去されます。</p>
+<h2>広告について</h2>
+<p>本ゲームでは、第三者配信の広告サービス「Google AdSense」を利用する場合があります。Google などの第三者配信事業者は Cookie を使用して、ユーザーが本サイトや他のサイトに過去にアクセスした際の情報に基づいて広告を配信します。Google が広告 Cookie を使用することにより、Google やそのパートナーは本サイトや他のサイトへのアクセス情報に基づいて、ユーザーに適切な広告を表示できます。</p>
+<p>パーソナライズ広告は、<a href="https://adssettings.google.com/" rel="noopener">Google の広告設定</a>で無効にできます。また、<a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> にアクセスすれば、第三者配信事業者の Cookie を無効にできます。Google によるデータの取り扱いについては<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">こちら</a>をご覧ください。</p>
+<h2>お問い合わせ</h2>
+<p>本ポリシーに関するお問い合わせ：<span>（連絡先を準備中）</span></p>
+<h2>改定</h2>
+<p>本ポリシーは、必要に応じて予告なく改定することがあります。改定後の内容は本ページに掲載した時点で有効になります。</p>
+</section>
+
+<section data-lang="en" hidden>
+<h1>Privacy Policy</h1>
+<p class="upd">Last updated: December 12, 2026</p>
+<p>This page explains how "Fire by Friction" (the "Game") handles information.</p>
+<h2>Microphone audio</h2>
+<p>The Game uses the microphone to judge how strongly you breathe or hiss. Audio is used only to calculate loudness on your device. It is never recorded, stored, or sent anywhere. If you do not allow the microphone, you can still play in "No mic" mode.</p>
+<h2>Data stored on your device</h2>
+<p>Your best times, difficulty, language, and mic calibration are saved in your browser (localStorage). They stay on your device and are not sent to us or anyone else. Clearing your browser's site data removes them.</p>
+<h2>Advertising</h2>
+<p>The Game may use Google AdSense, a third-party advertising service. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.</p>
+<p>You can opt out of personalized advertising in <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>, or opt out of third-party vendors' cookies at <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a>. See <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses data</a>.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <span>(contact details coming soon)</span></p>
+<h2>Changes</h2>
+<p>We may update this policy without notice. Changes take effect when posted on this page.</p>
+</section>
+</main>
+<script>
+{const q=new URLSearchParams(location.search).get('lang');
+ let l=q||(()=>{try{return JSON.parse(localStorage.getItem('ff.lang'))}catch(e){return null}})()||((navigator.language||'ja').startsWith('ja')?'ja':'en');
+ if(!document.querySelector(`[data-lang="${CSS.escape(l)}"]`))l='en';
+ document.documentElement.lang=l;
+ document.querySelectorAll('[data-lang]').forEach(s=>s.hidden=s.dataset.lang!==l);}
+</script>
+</body>
+</html>

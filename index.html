@@ -2,135 +2,150 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>火おこしチャレンジ</title>
-<meta name="description" content="木をこすって火をおこすサバイバル体験ゲームの試作版。画面をこすって摩擦熱をため、マイクに弱く長く、だんだん強く息を吹いて炎を上げ、タイムを競います。">
+<meta name="description" content="木をこすって火をおこすサバイバル体験ゲーム。画面をこすって火種を作り、麻紐を添え、マイクに弱く長く、だんだん強く息を送って炎を上げ、タイムを競います。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="火おこしチャレンジ / Fire by Friction">
+<meta property="og:description" content="木をこすって火をおこせ。スマホで遊ぶサバイバル火おこしゲーム。">
+<meta name="theme-color" content="#0d1420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: 夜の森で火をおこす、静かな緊張と成功の高揚
 IDEA: 焚き火の前のサバイバル体験。画面そのものが火きり板と火きり棒
-PICTURE: 全画面キャンバスに板・棒・手・煙・火種・炎
+PICTURE: 全画面キャンバスに板・棒・右から伸びる両腕・煙・火種・炎
 COLOUR and TYPE: 深い夜の藍、木の茶、火種のオレンジ。M PLUS Rounded 1c
-LAYOUT: 上に時間と指示、中央に情景、下にメーター
+LAYOUT: 上に時間・指示・メーター、中央から下に情景。カードは画面に収まらなければスクロール
 */
-:root{--bg:#0d1420;--ink:#f6efe4;--sub:#b9b0a2;--fire:#ff8a2a;--ok:#7bd88f;--bad:#ff5b4a;--panel:rgba(13,20,32,.92)}
+:root{--bg:#0d1420;--ink:#f6efe4;--sub:#b9b0a2;--fire:#ff8a2a;--ok:#7bd88f;--bad:#ff5b4a;--panel:rgba(13,20,32,.94)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 0;pointer-events:none;text-align:center}
-.timer{font-weight:800;font-size:clamp(30px,9vw,46px);line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
-.phase{font-weight:800;font-size:18px;color:var(--fire);margin-top:2px}
-.hint{font-size:16px;min-height:1.5em;color:var(--ink);text-shadow:0 1px 6px #000}
-.steps{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 16px 0;pointer-events:none;text-align:center;z-index:2}
+.timer{font-weight:800;font-size:clamp(28px,8.5vw,44px);line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
+.phase{font-weight:800;font-size:17px;color:var(--fire);margin-top:2px}
+.hint{font-size:15px;min-height:1.5em;color:var(--ink);text-shadow:0 1px 6px #000}
+.steps{display:flex;gap:6px;justify-content:center;margin-top:5px}
 .steps i{width:30px;height:5px;border-radius:3px;background:#ffffff26}
 .steps i.on{background:var(--fire)}.steps i.done{background:var(--ok)}
-.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
-.mrow{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;align-items:center;max-width:520px;margin:6px auto;font-size:13px;color:var(--sub)}
+.meters{max-width:520px;margin:4px auto 0;padding:6px 10px;border-radius:12px;background:rgba(5,8,14,.45)}
+.mrow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;margin:4px 0;font-size:13px;color:var(--sub);text-align:left}
 .bar{position:relative;height:14px;border-radius:7px;background:#ffffff1c;overflow:hidden}
 .bar .zone{position:absolute;top:0;bottom:0;background:#7bd88f55;border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
 .bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb347,#ff5b2a);border-radius:7px;transition:width .08s}
 .bar .mk{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.55);z-index:5}
-.card{width:min(100%,420px);background:var(--panel);border:1px solid #ffffff1f;border-radius:20px;padding:24px 22px;text-align:center;box-shadow:0 20px 60px #000a}
-.card h1{font-size:32px;line-height:1.1;margin:0 0 6px;font-weight:800}
-.card h2{font-size:22px;margin:0 0 8px;font-weight:800}
-.card p{margin:8px 0;color:var(--sub)}
-.card ol{text-align:left;padding-left:1.3em;margin:10px 0;color:var(--ink)}
-.card li{margin:4px 0}
+/* カードは画面に収まれば中央、収まらなければスクロール */
+.overlay{position:fixed;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:rgba(5,8,14,.6);z-index:5}
+.card{position:relative;margin:auto;width:min(100%,420px);background:var(--panel);border:1px solid #ffffff1f;border-radius:20px;padding:20px 18px;text-align:center;box-shadow:0 20px 60px #000a}
+.card h1{font-size:clamp(26px,8vw,32px);line-height:1.1;margin:4px 0 4px;font-weight:800}
+.card h2{font-size:22px;margin:0 0 8px;font-weight:800;line-height:1.25}
+.card p{margin:6px 0;color:var(--sub)}
+.card ol{text-align:left;padding-left:1.3em;margin:8px 0;color:var(--ink);font-size:15px}
+.card li{margin:3px 0}
 button{font:inherit;font-weight:800;font-size:17px;min-height:48px;border:0;border-radius:14px;padding:10px 18px;width:100%;margin-top:10px;cursor:pointer;color:#1b0f05;background:linear-gradient(#ffb04d,#ff7a1f)}
 button.ghost{background:#ffffff14;color:var(--ink)}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.big{font-size:52px;font-weight:800;line-height:1.05;color:var(--fire);font-variant-numeric:tabular-nums}
-.res{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;margin:12px 0;font-variant-numeric:tabular-nums}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.langsel{display:flex;justify-content:flex-end;margin:-8px -6px 2px}
+select{font:inherit;font-size:16px;color:var(--ink);background:#ffffff14;border:1px solid #ffffff30;border-radius:10px;padding:6px 8px;min-height:40px}
+select option{color:#000}
+.big{font-size:clamp(40px,13vw,52px);font-weight:800;line-height:1.05;color:var(--fire);font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;margin:12px 0;font-variant-numeric:tabular-nums;white-space:pre}
 .res span:nth-child(even){text-align:right;font-weight:800}
 .small{font-size:13px;color:var(--sub)}
+.small a{color:var(--sub)}
 .hide{display:none!important}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .seg button{margin-top:0;border:2px solid transparent}
 .seg button[aria-checked=true]{border-color:var(--fire);background:#ff8a2a2a;color:#fff}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:#ff5b4a;color:#fff;margin-left:6px;vertical-align:2px}
-.pad{position:fixed;right:12px;top:30%;bottom:22%;width:70px;border-radius:35px;background:#ffffff14;border:2px dashed #ffffff40;display:grid;place-items:center;font-size:13px;color:var(--sub);text-align:center;touch-action:none;z-index:3}
+.pad{position:fixed;right:12px;top:40%;bottom:16%;width:70px;border-radius:35px;background:#ffffff14;border:2px dashed #ffffff40;display:grid;place-items:center;font-size:12px;line-height:1.35;color:var(--sub);text-align:center;touch-action:none;z-index:3;padding:4px}
 .cal{height:22px;margin:14px 0 4px}
 .burnfx{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,30,10,.55));opacity:0;transition:opacity .6s}
 .burnfx.on{opacity:1;transition:none}
 .flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(40px,14vw,80px);font-weight:800;color:#fff;text-shadow:0 0 30px var(--fire);z-index:4}
+.adbox{margin:14px -4px 0;min-height:100px;text-align:center}
+.adbox .adl{display:block;font-size:11px;color:#8d877d;margin-bottom:2px}
+.adbox .ph{display:grid;place-items:center;height:100px;border:1px dashed #ffffff40;border-radius:8px;color:#8d877d;font-size:13px}
+.adbox ins{display:block}
 </style>
+<script src="i18n.js"></script>
+<script src="ads-config.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
 
-<div class="hud">
+<div class="hud" id="hud">
   <div class="timer" id="timer">0.00</div>
   <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="phase" id="phase"></div>
   <div class="hint" id="hint"></div>
+  <div class="meters hide" id="meters">
+    <div id="rubMeters" class="hide">
+      <div class="mrow"><span data-i18n="mAmp"></span><div class="bar"><div class="zone" id="zAmp"></div><div class="mk" id="mkAmp" style="left:0"></div></div></div>
+      <div class="mrow"><span data-i18n="mSpd"></span><div class="bar"><div class="zone" id="zSpd"></div><div class="mk" id="mkSpd" style="left:0"></div></div></div>
+      <div class="mrow"><span data-i18n="mHeat"></span><div class="bar"><div class="fill" id="fHeat" style="width:0"></div></div></div>
+    </div>
+    <div id="tinMeters" class="hide">
+      <div class="mrow"><span data-i18n="mCoal"></span><div class="bar"><div class="fill" id="fCoal" style="width:0"></div></div></div>
+    </div>
+    <div id="blowMeters" class="hide">
+      <div class="mrow"><span data-i18n="mBreath"></span><div class="bar"><div class="zone" id="zBreath"></div><div class="fill" id="fBreath" style="width:0;opacity:.85"></div></div></div>
+      <div class="mrow"><span id="lblProg"></span><div class="bar"><div class="fill" id="fProg" style="width:0"></div></div></div>
+    </div>
+  </div>
 </div>
 
-<div class="bottom" id="bottom">
-  <div id="rubMeters" class="hide">
-    <div class="mrow"><span>幅</span><div class="bar"><div class="zone" id="zAmp"></div><div class="mk" id="mkAmp" style="left:0"></div></div></div>
-    <div class="mrow"><span>速さ</span><div class="bar"><div class="zone" id="zSpd"></div><div class="mk" id="mkSpd" style="left:0"></div></div></div>
-    <div class="mrow"><span>摩擦熱</span><div class="bar"><div class="fill" id="fHeat" style="width:0"></div></div></div>
-  </div>
-  <div id="tinMeters" class="hide">
-    <div class="mrow"><span>火種</span><div class="bar"><div class="fill" id="fCoal" style="width:0"></div></div></div>
-  </div>
-  <div id="blowMeters" class="hide">
-    <div class="mrow"><span>息</span><div class="bar"><div class="zone" id="zBreath"></div><div class="fill" id="fBreath" style="width:0;opacity:.85"></div></div></div>
-    <div class="mrow"><span id="lblProg">火種</span><div class="bar"><div class="fill" id="fProg" style="width:0"></div></div></div>
-  </div>
-</div>
-
-<div class="pad hide" id="pad">指を<br>上下して<br>息の<br>強さ</div>
+<div class="pad hide" id="pad" data-i18n="pad"></div>
 <div class="flash hide" id="flash"></div>
 <div class="burnfx" id="burnfx"></div>
 
 <!-- タイトル -->
 <div class="overlay" id="ovTitle">
   <div class="card">
-    <h1>火おこし<br>チャレンジ</h1>
-    <p>木をこすって火をおこせ。試作版</p>
+    <label class="langsel"><select id="lang" aria-label="Language"></select></label>
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="tagline"></p>
     <ol>
-      <li><b>こする</b>：棒を両手で回すように、画面を左右に大きく速くこする</li>
-      <li><b>麻紐を添える</b>：できた火種に、ほぐした麻紐をそっと添える</li>
-      <li><b>弱く吹く</b>：煙が出たら、マイクに弱く長く息を吹きかける</li>
-      <li><b>強く吹く</b>：火種が赤くなったら、だんだん強く吹いて炎を上げる</li>
+      <li data-i18n="how1"></li><li data-i18n="how2"></li><li data-i18n="how3"></li><li data-i18n="how4"></li>
     </ol>
-    <div class="seg" role="radiogroup" aria-label="難易度">
-      <button class="ghost" id="dNormal" role="radio">ふつう</button>
-      <button class="ghost" id="dHard" role="radio">上級</button>
+    <div class="seg" role="radiogroup" id="seg">
+      <button class="ghost" id="dNormal" role="radio" data-i18n="normal"></button>
+      <button class="ghost" id="dHard" role="radio" data-i18n="hard"></button>
     </div>
     <p class="small" id="diffNote"></p>
-    <p class="small">※ 火種や炎にさわると、やけどします</p>
+    <p class="small" data-i18n="burnWarn"></p>
     <p class="small" id="bestLine"></p>
-    <button id="btnMic">マイクで遊ぶ</button>
-    <button class="ghost" id="btnTouch">マイクなし（指で息を代用）</button>
-    <p class="small">マイクの音はこの端末の中で強さを測るだけで、録音・送信はしません。</p>
+    <button id="btnMic" data-i18n="playMic"></button>
+    <button class="ghost" id="btnTouch" data-i18n="playTouch"></button>
+    <button class="ghost" id="btnRecal" data-i18n="recal"></button>
+    <p class="small"><span data-i18n="micPrivacy"></span> <a href="privacy.html" id="lnkPrivacy" data-i18n="privacy"></a></p>
+    <div class="adbox hide" id="adTitle"></div>
   </div>
 </div>
 
 <!-- マイク調整 -->
 <div class="overlay hide" id="ovCal">
   <div class="card">
-    <h2>マイク調整</h2>
-    <p id="calMsg">静かにしてください…</p>
+    <h2 data-i18n="calTitle"></h2>
+    <p id="calMsg"></p>
     <div class="bar cal"><div class="fill" id="calFill" style="width:0"></div></div>
     <p class="small" id="calSub"></p>
-    <button id="btnCalGo" class="hide">次へ</button>
+    <button id="btnCalGo" class="hide" data-i18n="next"></button>
   </div>
 </div>
 
 <!-- 結果 -->
 <div class="overlay hide" id="ovResult">
   <div class="card">
-    <h2 id="resTitle">着火成功！</h2>
-    <div class="big" id="resTime">0.00秒</div>
+    <h2 id="resTitle"></h2>
+    <div class="big" id="resTime"></div>
     <p class="small" id="resBest"></p>
     <div class="res" id="resTable"></div>
-    <button id="btnRetry">もう一度</button>
-    <button class="ghost" id="btnMenu">タイトルへ</button>
+    <button id="btnRetry" data-i18n="retry"></button>
+    <button class="ghost" id="btnMenu" data-i18n="menu"></button>
+    <div class="adbox hide" id="adResult"></div>
   </div>
 </div>
 
@@ -143,6 +158,30 @@ const resize=()=>{DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 多言語 ===== */
+const D=window.I18N||{ja:{}};
+const pickLang=()=>{
+  const q=new URLSearchParams(location.search).get('lang');if(q&&D[q])return q;
+  const s=store.get('ff.lang',null);if(s&&D[s])return s;
+  for(const l of (navigator.languages||[navigator.language||'ja'])){const c=String(l);if(D[c])return c;const b=c.split('-')[0];if(D[b])return b}
+  return D.en?'en':'ja';
+};
+let lang=pickLang();
+const t=(k,v)=>{let s=(D[lang]&&D[lang][k])??(D.ja&&D.ja[k])??k;if(v)for(const n in v)s=s.split('{'+n+'}').join(v[n]);return s};
+const sec=x=>t('sec',{t:x.toFixed(2)});
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('docTitle');
+  document.querySelector('meta[name=description]').content=t('metaDesc');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
+  $('seg').setAttribute('aria-label',t('diffAria'));$('lang').setAttribute('aria-label',t('language'));
+  $('lnkPrivacy').href='privacy.html?lang='+encodeURIComponent(lang);
+  setDiff(diff);setHud();
+}
+const sel=$('lang');
+sel.innerHTML=Object.keys(D).map(k=>`<option value="${esc(k)}">${esc(D[k]._name||k)}</option>`).join('');
+sel.onchange=()=>{lang=sel.value;store.set('ff.lang',lang);applyLang()};
 
 /* ===== 調整用パラメータ ===== */
 const NORMAL={
@@ -204,22 +243,22 @@ function readLevel(){
   return lvl;
 }
 
-/* ===== 調整フロー ===== */
+/* ===== マイク調整 ===== */
 function runCal(){
   return new Promise(res=>{
-    show('ovCal');$('btnCalGo').classList.add('hide');
+    show('ovCal');$('btnCalGo').classList.add('hide');$('ovCal').scrollTop=0;
     const msg=$('calMsg'),sub=$('calSub'),fill=$('calFill');
     let step=0,t0=performance.now(),vals=[],peak=-100,floor=-60;
-    msg.textContent='① 静かにしてください（周りの音を測ります）';sub.textContent='';
+    msg.textContent=t('cal1');sub.textContent='';
     const loop=()=>{
       const db=micDb(),el=(performance.now()-t0)/1000;
       fill.style.width=clamp((db+80)/80)*100+'%';
       if(step===0){vals.push(db);if(el>2){vals.sort((a,b)=>a-b);floor=vals[Math.floor(vals.length*.6)];step=1;t0=performance.now();
-        msg.textContent='② スマホを口から10cmほど離して、思いきり強く「フーッ」と吹いてください';sub.textContent='3秒間測ります'}}
-      else if(step===1){peak=Math.max(peak,db);sub.textContent=`測定中… ${Math.max(0,3-el).toFixed(1)}秒`;
+        msg.textContent=t('cal2');sub.textContent=t('calSub3')}}
+      else if(step===1){peak=Math.max(peak,db);sub.textContent=t('calMeasuring',{s:Math.max(0,3-el).toFixed(1)});
         if(el>3){
-          if(peak-floor<15){msg.textContent='息が小さすぎるようです。もう一度、マイク（画面下の端）に向かって強く吹いてください';step=1;t0=performance.now();peak=-100;}
-          else{cal={floor,peak};store.set('ff.cal',cal);msg.textContent='調整できました';sub.textContent=`周囲 ${floor.toFixed(0)}dB ／ 強い息 ${peak.toFixed(0)}dB`;
+          if(peak-floor<15){msg.textContent=t('calWeak');t0=performance.now();peak=-100;}
+          else{cal={floor,peak};store.set('ff.cal',cal);msg.textContent=t('calDone');sub.textContent=t('calInfo',{f:floor.toFixed(0),p:peak.toFixed(0)});
             const b=$('btnCalGo');b.classList.remove('hide');b.onclick=()=>{hide('ovCal');res()};return}
         }}
       requestAnimationFrame(loop);
@@ -232,30 +271,26 @@ const show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide
 const keyFor=(m,d)=>'ff.best.'+m+(d==='hard'?'.hard':'');
 function bestKey(){return keyFor(mode,diff)}
 function refreshBest(){const bm=store.get(keyFor('mic',diff),null),bt=store.get(keyFor('touch',diff),null);
-  $('bestLine').textContent=(bm||bt)?`${diff==='hard'?'上級':'ふつう'}のベスト　マイク ${bm?bm.toFixed(2)+'秒':'—'} ／ 指 ${bt?bt.toFixed(2)+'秒':'—'}`:''}
+  $('bestLine').textContent=(bm||bt)?t('bestLine',{d:t(diff),m:bm?sec(bm):'—',t:bt?sec(bt):'—'}):''}
 function setDiff(d){diff=d;P=d==='hard'?HARD:NORMAL;store.set('ff.diff',d);
   $('dNormal').setAttribute('aria-checked',d==='normal');$('dHard').setAttribute('aria-checked',d==='hard');
-  $('diffNote').textContent=d==='hard'?'弱い息の範囲がとても狭く、少し強いだけで火種が弱る。強め方も正確に。':'まずはこちらから。';
+  $('diffNote').textContent=t(d==='hard'?'diffNoteHard':'diffNoteNormal');
   refreshBest();}
 $('dNormal').onclick=()=>setDiff('normal');$('dHard').onclick=()=>setDiff('hard');
-setDiff(diff);
 
 $('btnMic').onclick=async()=>{
   mode='mic';
   try{if(!an)await initMic();else if(ac.state==='suspended')await ac.resume()}
-  catch(e){$('bestLine').textContent='マイクが使えませんでした（許可されていないか、https で開かれていません）。「マイクなし」で遊べます。';return}
+  catch(e){$('bestLine').textContent=t('micFail');return}
   hide('ovTitle');
   if(!cal)await runCal();
   startGame();
 };
 $('btnTouch').onclick=()=>{mode='touch';hide('ovTitle');startGame()};
 $('btnRetry').onclick=()=>{hide('ovResult');startGame()};
-$('btnMenu').onclick=()=>{hide('ovResult');S=null;setHud();refreshBest();show('ovTitle');
-  $('btnMic').textContent='マイクで遊ぶ';};
-// 長押しで再調整（タイトルの小ボタン代わり）
-const recal=document.createElement('button');recal.className='ghost';recal.textContent='マイクを再調整';
-recal.onclick=async()=>{mode='mic';try{if(!an)await initMic()}catch(e){return}hide('ovTitle');cal=null;await runCal();show('ovTitle')};
-$('btnTouch').after(recal);
+$('btnMenu').onclick=()=>{hide('ovResult');S=null;setHud();refreshBest();show('ovTitle')};
+$('btnRecal').onclick=async()=>{try{if(!an)await initMic()}catch(e){$('bestLine').textContent=t('micFail');return}
+  hide('ovTitle');cal=null;await runCal();show('ovTitle')};
 
 function startGame(){
   S=newState();resetTin();parts.length=0;lvl=0;
@@ -270,45 +305,49 @@ function flash(words,done){
 }
 
 /* ===== HUD ===== */
-const PH={rub:['1. こする','画面を左右に大きく、速くこすろう'],tinder:['2. 麻紐を添える','火種ができた！ 麻紐をそっと火種へ'],smolder:['3. 弱く長く吹く','煙が出た！ マイクに弱く長く息を'],ignite:['4. だんだん強く','火種が赤い！ 少しずつ強く吹いて']};
+const PHS=['rub','tinder','smolder','ignite'];
 function setHud(){
   const ph=S?S.phase:'';
-  $('phase').innerHTML=PH[ph]?PH[ph][0]+(diff==='hard'?'<span class="badge">上級</span>':''):'';
-  $('hint').textContent=PH[ph]?PH[ph][1]:'';
+  const on=PHS.includes(ph);
+  $('phase').innerHTML=on?esc(t('ph_'+ph))+(diff==='hard'?`<span class="badge">${esc(t('hard'))}</span>`:''):'';
+  $('hint').textContent=on?t('hn_'+ph):'';
   const idx={rub:0,tinder:1,smolder:2,ignite:3,done:4}[ph]??-1;
   ['st1','st2','st3','st4'].forEach((s,i)=>{$(s).className=i<idx?'done':i===idx?'on':''});
+  $('meters').classList.toggle('hide',!on);
   $('rubMeters').classList.toggle('hide',ph!=='rub');
   $('tinMeters').classList.toggle('hide',ph!=='tinder');
   $('blowMeters').classList.toggle('hide',!(ph==='smolder'||ph==='ignite'));
-  $('pad').classList.toggle('hide',!(mode==='touch'&&(ph==='smolder'||ph==='ignite')));
-  $('lblProg').textContent=ph==='ignite'?'炎':'火種';
+  const padOnScreen=mode==='touch'&&(ph==='smolder'||ph==='ignite');
+  $('pad').classList.toggle('hide',!padOnScreen);
+  if(padOnScreen)$('pad').style.top=($('hud').getBoundingClientRect().bottom+12)+'px';
+  $('lblProg').textContent=t(ph==='ignite'?'mFlame':'mEmber');
   if(ph==='rub')setZones();
   if(ph==='smolder'){$('zBreath').style.left=P.weakMin*100+'%';$('zBreath').style.width=(P.weakMax-P.weakMin)*100+'%'}
   if(!S||ph==='ready')$('timer').textContent='0.00';
 }
-const zs=$('zSpd');// 速さバー: 0〜(2*durMax)秒の逆数を左右に
+const zs=$('zSpd');
 const spdPos=d=>clamp(1-(d-0.05)/0.55);
 function setZones(){$('zAmp').style.left=P.ampMin*100+'%';$('zAmp').style.width=(P.ampMax-P.ampMin)*100+'%';
-zs.style.left=spdPos(P.durMax)*100+'%';zs.style.width=(spdPos(P.durMin)-spdPos(P.durMax))*100+'%';}
+  zs.style.left=spdPos(P.durMax)*100+'%';zs.style.width=(spdPos(P.durMin)-spdPos(P.durMax))*100+'%';}
 let hintLock=0;
-const hint=(t,hold=0)=>{if(performance.now()<hintLock&&!hold)return;$('hint').textContent=t;if(hold)hintLock=performance.now()+hold};
+const hint=(k,hold=0,v)=>{if(performance.now()<hintLock&&!hold)return;$('hint').textContent=t(k,v);if(hold)hintLock=performance.now()+hold};
 
 /* ===== こする入力 ===== */
 let tr=null;
-cv.addEventListener('pointerdown',e=>{if(S&&S.phase!=='rub'){fireDown(e);return}if(!S||S.phase!=='rub')return;cv.setPointerCapture(e.pointerId);
+cv.addEventListener('pointerdown',e=>{if(S&&S.phase!=='rub'){fireDown(e);return}if(!S)return;cv.setPointerCapture(e.pointerId);
   tr={id:e.pointerId,px:e.clientX,revX:e.clientX,revT:e.timeStamp/1000,dir:0,pt:e.timeStamp/1000}});
 cv.addEventListener('pointermove',e=>{
   if(S&&S.carry&&e.pointerId===S.carry.id){carryMove(e);return}
   if(!tr||e.pointerId!==tr.id||!S||S.phase!=='rub')return;
-  const x=e.clientX,t=e.timeStamp/1000,dx=x-tr.px;
-  S.handX=x;const dt=Math.max(t-tr.pt,.001);S.spinV=dx/dt;tr.pt=t;
+  const x=e.clientX,ti=e.timeStamp/1000,dx=x-tr.px;
+  S.handX=x;const dt=Math.max(ti-tr.pt,.001);S.spinV=dx/dt;tr.pt=ti;
   if(Math.abs(dx)<2)return;
   const d=Math.sign(dx);
   if(tr.dir===0)tr.dir=d;
   else if(d!==tr.dir){
-    const span=Math.min(W,560),amp=Math.abs(tr.px-tr.revX)/span,dur=t-tr.revT;
+    const span=Math.min(W,560),amp=Math.abs(tr.px-tr.revX)/span,dur=ti-tr.revT;
     if(amp>.06)stroke(amp,dur);
-    tr.revX=tr.px;tr.revT=t;tr.dir=d;
+    tr.revX=tr.px;tr.revT=ti;tr.dir=d;
   }
   tr.px=x;
 });
@@ -316,6 +355,7 @@ const endTr=e=>{if(S&&S.carry&&e.pointerId===S.carry.id){carryUp(e);return}if(tr
 cv.addEventListener('pointerup',endTr);cv.addEventListener('pointercancel',endTr);
 
 function stroke(amp,dur){
+  if(S.phase!=='rub')return;
   const a=amp<P.ampMin?(amp/P.ampMin)**4:amp>P.ampMax?clamp(1-(amp-P.ampMax)*2.5,.4,1):1;
   const s=dur>P.durMax?(P.durMax/dur)**1.5:dur<P.durMin?dur/P.durMin:1;
   const dev=S.lastDur?Math.abs(dur-S.lastDur)/S.lastDur:0;S.lastDur=dur;
@@ -323,15 +363,16 @@ function stroke(amp,dur){
   const q=a*s*r;
   S.heat=Math.min(100,S.heat+P.heatPerStroke*q);S.strokes++;S.qSum+=q;S.lastStroke=S.t;
   $('mkAmp').style.left=clamp(amp)*100+'%';$('mkSpd').style.left=spdPos(dur)*100+'%';
-  if(q>.8)hint('いい感じ！ そのリズム');
-  else if(r<a&&r<s)hint('リズムが乱れた！ 一定の速さで');
-  else if(a<s)hint(amp<P.ampMin?'幅が狭い！ もっと大きく':'幅が広すぎ');
-  else hint(dur>P.durMax?'遅い！ もっと速く':'速すぎて空回り');
+  if(q>.8)hint('good');
+  else if(r<a&&r<s)hint('rhythm');
+  else if(a<s)hint(amp<P.ampMin?'narrow':'wide');
+  else hint(dur>P.durMax?'slow':'fast');
 }
 
 /* ===== 場所 ===== */
-function geo(){const bx=W/2,by=H*.7,bw=Math.min(W*.8,420),bh=38;
-  return {bx,by,bw,bh,ex:bx,ey:by+6,tx:bx,ty:by+bh*.7,sx:Math.max(56,bx-bw*.42),sy:Math.min(H-70,by+bh+80)}}
+let hudB=0;
+function geo(){const bx=W/2,by=Math.max(H*.72,hudB+230),bw=Math.min(W*.8,420),bh=38;
+  return {bx,by,bw,bh,ex:bx,ey:by+6,tx:bx,ty:by+bh*.7,sx:Math.max(56,bx-bw*.42),sy:Math.min(H-56,by+bh+70)}}
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 
 /* ===== 麻紐・やけど ===== */
@@ -340,25 +381,25 @@ function fireDown(e){
   if(S.phase==='tinder'){
     if(dist(x,y,S.tin.x,S.tin.y)<48){cv.setPointerCapture(e.pointerId);
       S.carry={id:e.pointerId,hist:[[x,y,e.timeStamp]],over:0};S.tin.x=x;S.tin.y=y-18;return}
-    if(dist(x,y,g.ex,g.ey)<30)burn(x,y,'火種をさわった！');
-  }else if(S.phase==='smolder'){if(dist(x,y,g.tx,g.ty)<42)burn(x,y,'火種をさわった！')}
-  else if(S.phase==='ignite'){const r=40+S.flame*.9;if(dist(x,y,g.tx,g.ty-S.flame*.8)<r)burn(x,y,'炎に手を出した！')}
+    if(dist(x,y,g.ex,g.ey)<30)burn(x,y,'burnEmber');
+  }else if(S.phase==='smolder'){if(dist(x,y,g.tx,g.ty)<42)burn(x,y,'burnEmber')}
+  else if(S.phase==='ignite'){const r=40+S.flame*.9;if(dist(x,y,g.tx,g.ty-S.flame*.8)<r)burn(x,y,'burnFlame')}
 }
 function carryMove(e){
   const x=e.clientX,y=e.clientY;S.tin.x=x;S.tin.y=y-18;
   const h=S.carry.hist;h.push([x,y,e.timeStamp]);while(h.length>2&&e.timeStamp-h[0][2]>90)h.shift();
 }
-function carryUp(e){
+function carryUp(){
   const g=geo(),h=S.carry.hist,a=h[0],b=h[h.length-1];
   const v=b[2]-a[2]>5?dist(a[0],a[1],b[0],b[1])/((b[2]-a[2])/1000):0;
   S.carry=null;
   if(dist(S.tin.x,S.tin.y,g.tx,g.ty)<P.dropR){
-    if(v>P.dropV){S.coal-=45;hint('乱暴！ 火種がつぶれかけた。そっと置いて',1600);buzz(80);resetTin()}
-    else{S.tin.x=g.tx;S.tin.y=g.ty;S.tin.placed=true;S.phase='smolder';S.ember=25;setHud();buzz(40);hint('うまく添えた！ 煙が出てきた',1200)}
+    if(v>P.dropV){S.coal-=45;hint('rough',1600);buzz(80);resetTin()}
+    else{S.tin.x=g.tx;S.tin.y=g.ty;S.tin.placed=true;S.phase='smolder';S.ember=25;setHud();buzz(40);hint('placed',1200)}
   }
 }
 function resetTin(){const g=geo();S.tin={x:g.sx,y:g.sy,placed:false}}
-function burn(x,y,msg){
+function burn(x,y,mk){
   if(!S||S.phase==='done'||S.phase==='fail')return;
   if(S.burnFx&&S.t-S.burnFx.t0<1)return;
   S.burns++;S.t+=P.burnPenalty;S.burnFx={x,y,t0:S.t};
@@ -366,7 +407,7 @@ function burn(x,y,msg){
   buzz([120,40,120]);
   if(S.carry){S.carry=null;resetTin()}
   if(S.burns>=P.maxBurns){fail();return}
-  hint(`あちっ！ ${msg} やけど ${S.burns}/${P.maxBurns}（+${P.burnPenalty}秒）`,1800);
+  hint('burnMsg',1800,{m:t(mk),n:S.burns,max:P.maxBurns,p:P.burnPenalty});
 }
 
 /* ===== 指で息（マイクなし） ===== */
@@ -378,25 +419,25 @@ pad.addEventListener('pointermove',e=>{if(padOn)padMove(e)});
 
 /* ===== 進行 ===== */
 function update(dt){
-  if(!S||!['rub','tinder','smolder','ignite'].includes(S.phase))return;
+  if(!S||!PHS.includes(S.phase))return;
   S.t+=dt;$('timer').textContent=S.t.toFixed(2);
   if(S.phase==='rub'){
     S.rubTime+=dt;
-    if(S.heat>=100){S.phase='tinder';S.coal=100;if(!S.tin)resetTin();setHud();buzz(40);return}
+    if(S.heat>=100){S.phase='tinder';S.coal=100;tr=null;resetTin();setHud();buzz(40);return}
     const idle=S.t-S.lastStroke>.6;
     S.heat=Math.max(0,S.heat-(idle?P.heatIdle:P.heatDecay+S.heat*P.heatDecayHot)*dt);
-    if(idle&&S.t>1.5)hint('手を止めると冷めてしまう！');
+    if(idle&&S.t>1.5)hint('idle');
     $('fHeat').style.width=S.heat+'%';
     return;
   }
   if(S.phase==='tinder'){
     S.tnTime+=dt;S.coal-=P.coalDecay*dt;$('fCoal').style.width=clamp(S.coal/100)*100+'%';
     if(S.carry){const g=geo();
-      if(dist(S.tin.x,S.tin.y,g.tx,g.ty)<P.dropR){S.carry.over+=dt;hint('ここで指をそっと離して');
-        if(S.carry.over>P.holdBurn){burn(S.tin.x,S.tin.y,'火種の上で手を止めすぎた！')}}
+      if(dist(S.tin.x,S.tin.y,g.tx,g.ty)<P.dropR){S.carry.over+=dt;hint('dropHere');
+        if(S.carry.over>P.holdBurn)burn(S.tin.x,S.tin.y,'burnHold')}
       else S.carry.over=0}
-    else if(S.coal<35)hint('急いで！ 火種が冷めてきた');
-    if(S.coal<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;S.carry=null;resetTin();setHud();hint('火種が冷めた… もう一度こすろう',1800);buzz([80,60,80])}
+    else if(S.coal<35)hint('coalLow');
+    if(S.coal<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;S.carry=null;resetTin();setHud();hint('coalOut',1800);buzz([80,60,80])}
     return;
   }
   const l=readLevel();
@@ -404,48 +445,69 @@ function update(dt){
   if(S.phase==='smolder'){
     S.smTime+=dt;
     if(l>.05)S.smAll+=dt;
-    if(l<P.weakMin){S.ember-=P.emberCool*dt;if(l<.05)hint('息を弱く吹きかけて');else hint('もう少しだけ強く')}
-    else if(l<=P.weakMax){S.ember+=P.emberGain*dt;S.smIn+=dt;hint('いいぞ、そのまま弱く長く…')}
-    else if(l<P.tooStrong){S.ember+=P.emberMid*dt;hint('少し強い。もっとやさしく')}
-    else{S.ember-=P.emberBlow*dt;hint('強すぎ！ 火種が散る！')}
+    if(l<P.weakMin){S.ember-=P.emberCool*dt;hint(l<.05?'blowSoft':'bitMore')}
+    else if(l<=P.weakMax){S.ember+=P.emberGain*dt;S.smIn+=dt;hint('keepWeak')}
+    else if(l<P.tooStrong){S.ember+=P.emberMid*dt;hint('bitStrong')}
+    else{S.ember-=P.emberBlow*dt;hint('tooStrong')}
     $('fProg').style.width=clamp(S.ember/100)*100+'%';
     if(S.ember>=100){S.phase='ignite';S.flame=8;setHud();buzz(40)}
-    else if(S.ember<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;resetTin();setHud();hint('火種が消えた… もう一度こすろう',1800);buzz([80,60,80])}
+    else if(S.ember<=0){S.phase='rub';S.heat=P.setbackHeat;S.lastDur=0;S.setbacks++;resetTin();setHud();hint('emberOut',1800);buzz([80,60,80])}
   }else if(S.phase==='ignite'){
     S.igTime+=dt;
     const target=P.rampFrom+(P.rampTo-P.rampFrom)*clamp(S.flame/100);
     $('zBreath').style.left=(target-P.rampTol)*100+'%';$('zBreath').style.width=P.rampTol*2*100+'%';
     if(l>.05)S.igAll+=dt;
-    if(Math.abs(l-target)<=P.rampTol){S.flame+=P.flameGain*dt;S.igIn+=dt;hint('燃えてきた！ だんだん強く！')}
-    else if(l<target-P.rampTol){S.flame-=P.flameWeak*dt;hint('もっと強く！')}
-    else if(l>target+P.rampOver){S.flame-=P.flameBurst*dt;hint('いきなり強すぎ！ 少しずつ')}
-    else{S.flame+=P.flameGain*.4*dt;hint('少し強い、ゆっくり上げて')}
+    if(Math.abs(l-target)<=P.rampTol){S.flame+=P.flameGain*dt;S.igIn+=dt;hint('burning')}
+    else if(l<target-P.rampTol){S.flame-=P.flameWeak*dt;hint('stronger')}
+    else if(l>target+P.rampOver){S.flame-=P.flameBurst*dt;hint('burst')}
+    else{S.flame+=P.flameGain*.4*dt;hint('slowUp')}
     $('fProg').style.width=clamp(S.flame/100)*100+'%';
     if(S.flame>=100)finish();
-    else if(S.flame<=0){S.phase='smolder';S.ember=P.setbackEmber;S.setbacks++;setHud();hint('炎が消えかけた… 弱く吹いて火種を育て直そう',1800)}
+    else if(S.flame<=0){S.phase='smolder';S.ember=P.setbackEmber;S.setbacks++;setHud();hint('flameOut',1800)}
   }
+}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const rowsHtml=rows=>rows.map(r=>`<span>${esc(r[0])}</span><span>${esc(r[1])}</span>`).join('');
+function finish(){
+  S.phase='done';setHud();buzz([60,40,200]);
+  const tm=S.t,best=store.get(bestKey(),null),isBest=!best||tm<best;
+  if(isBest)store.set(bestKey(),tm);
+  const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
+  $('resTitle').textContent=t('success');
+  $('resTime').textContent=sec(tm);
+  $('resBest').textContent=(isBest?t('newBest'):t('best',{t:sec(best)}))+' '+t(diff)+' · '+t(mode==='mic'?'modeMic':'modeTouch');
+  $('resTable').innerHTML=rowsHtml([[t('rRub'),sec(S.rubTime)],[t('rRubAcc'),S.strokes?Math.round(S.qSum/S.strokes*100)+'%':'—'],[t('rTinder'),sec(S.tnTime)],
+    [t('rSm'),sec(S.smTime)],[t('rSmAcc'),pct(S.smIn,S.smAll)],
+    [t('rIg'),sec(S.igTime)],[t('rIgAcc'),pct(S.igIn,S.igAll)],[t('rSet'),t('times',{n:S.setbacks})],
+    [t('rBurn'),S.burns?t('burnRow',{n:S.burns,p:S.burns*P.burnPenalty}):t('none')]]);
+  setTimeout(showResult,1400);
 }
 function fail(){
   S.phase='fail';setHud();
-  $('resTitle').textContent='やけどでリタイア…';$('resTime').textContent='記録なし';
-  $('resBest').textContent='火種や炎には直接さわらないこと。';
-  $('resTable').innerHTML=[['やけど',S.burns+'回'],['経過時間',S.t.toFixed(1)+'秒']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
-  setTimeout(()=>show('ovResult'),1200);
+  $('resTitle').textContent=t('retire');$('resTime').textContent=t('noRecord');
+  $('resBest').textContent=t('retireNote');
+  $('resTable').innerHTML=rowsHtml([[t('rBurn'),t('times',{n:S.burns})],[t('rElapsed'),sec(S.t)]]);
+  setTimeout(showResult,1200);
 }
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function finish(){
-  S.phase='done';setHud();buzz([60,40,200]);
-  const t=S.t,best=store.get(bestKey(),null),isBest=!best||t<best;
-  if(isBest)store.set(bestKey(),t);
-  const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
-  $('resTitle').textContent='着火成功！';
-  $('resTime').textContent=t.toFixed(2)+'秒';
-  $('resBest').textContent=(isBest?'ベスト更新！ ':'ベスト '+best.toFixed(2)+'秒 ')+(diff==='hard'?'上級・':'ふつう・')+(mode==='mic'?'マイク':'指で代用');
-  const rows=[['こする',S.rubTime.toFixed(1)+'秒'],['　こすりの正確さ',S.strokes?Math.round(S.qSum/S.strokes*100)+'%':'—'],['麻紐を添える',S.tnTime.toFixed(1)+'秒'],
-    ['弱く吹く',S.smTime.toFixed(1)+'秒'],['　弱さの正確さ',pct(S.smIn,S.smAll)],
-    ['強く吹く',S.igTime.toFixed(1)+'秒'],['　強め方の正確さ',pct(S.igIn,S.igAll)],['やり直し回数',S.setbacks+'回'],['やけど',S.burns?`${S.burns}回（+${S.burns*P.burnPenalty}秒）`:'なし']];
-  $('resTable').innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
-  setTimeout(()=>show('ovResult'),1400);
+function showResult(){show('ovResult');$('ovResult').scrollTop=0;fillAd('adResult','result')}
+
+/* ===== 広告（AdSense） ===== */
+const AC=window.ADS_CONFIG||{};
+const adPreview=new URLSearchParams(location.search).get('ads')==='preview';
+let adLoaded=false;
+function fillAd(boxId,slotName){
+  const box=$(boxId);if(box.dataset.filled)return;
+  const slot=AC.slots&&AC.slots[slotName];
+  if(AC.client&&slot){
+    if(!adLoaded){adLoaded=true;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';
+      s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(AC.client);document.head.appendChild(s)}
+    box.innerHTML=`<span class="adl">${esc(t('adLabel'))}</span><ins class="adsbygoogle" data-ad-client="${esc(AC.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"${AC.test?' data-adtest="on"':''}></ins>`;
+    box.classList.remove('hide');box.dataset.filled='1';
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+  }else if(adPreview){
+    box.innerHTML=`<span class="adl">${esc(t('adLabel'))}</span><div class="ph">AdSense (${esc(slotName)})</div>`;
+    box.classList.remove('hide');box.dataset.filled='1';
+  }
 }
 
 /* ===== 描画 ===== */
@@ -459,6 +521,7 @@ const stars=Array.from({length:70},()=>[Math.random(),Math.random()*.55,Math.ran
 let tPrev=performance.now(),acc=0;
 function frame(now){
   const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;acc+=dt;
+  hudB=$('hud').getBoundingClientRect().bottom;
   update(dt);draw(dt);requestAnimationFrame(frame);
 }
 function draw(dt){
@@ -466,14 +529,11 @@ function draw(dt){
   cx.fillStyle=g;cx.fillRect(0,0,W,H);
   for(const s of stars){cx.globalAlpha=.4+.4*Math.sin(acc*1.5+s[3]);cx.fillStyle='#fff';cx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
   cx.globalAlpha=1;
-  // 木々のシルエット
+  const G=geo(),{bx,by,bw,bh}=G,ground=by-H*.06;
   cx.fillStyle='#0a1220';
-  for(let i=0;i<9;i++){const x=(i/8)*W,h=H*(.22+.1*((i*37)%5)/5);cx.beginPath();cx.moveTo(x-50,H*.66);cx.lineTo(x,H*.66-h);cx.lineTo(x+50,H*.66);cx.fill()}
-  // 地面
-  cx.fillStyle='#2a2017';cx.fillRect(0,H*.66,W,H);
+  for(let i=0;i<9;i++){const x=(i/8)*W,h=H*(.22+.1*((i*37)%5)/5);cx.beginPath();cx.moveTo(x-50,ground);cx.lineTo(x,ground-h);cx.lineTo(x+50,ground);cx.fill()}
+  cx.fillStyle='#2a2017';cx.fillRect(0,ground,W,H);
   const st=S||{heat:0,ember:0,flame:0,phase:'ready',spin:0,spinV:0,handX:W/2};
-  const bx=W/2,by=H*.7,bw=Math.min(W*.8,420),bh=38;
-  // 光
   const glow=st.phase==='rub'?st.heat/100*.3:st.phase==='tinder'?.3*clamp(st.coal/100):st.phase==='smolder'?.3+st.ember/100*.4:st.phase==='ignite'||st.phase==='done'?.7+(st.phase==='done'?1:st.flame/100)*.8:0;
   if(glow>0){const rg=cx.createRadialGradient(bx,by,10,bx,by,Math.max(W,H)*.6*glow+40);rg.addColorStop(0,`rgba(255,140,40,${.45*Math.min(glow,1)})`);rg.addColorStop(1,'rgba(255,120,30,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H)}
   // 火きり板
@@ -481,34 +541,30 @@ function draw(dt){
   const wg=cx.createLinearGradient(0,by,0,by+bh);wg.addColorStop(0,'#c08a52');wg.addColorStop(1,'#7a5230');
   cx.fillStyle=wg;rr(bx-bw/2,by,bw,bh,8);cx.fill();
   cx.strokeStyle='#5d3d22';cx.lineWidth=1;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(bx-bw/2+10,by+i*bh/4);cx.lineTo(bx+bw/2-10,by+i*bh/4+((i%2)?2:-2));cx.stroke()}
-  const G=geo();
   const lit=st.phase==='smolder'||st.phase==='ignite'||st.phase==='done';
-  // 削れた木の粉と火種（板の切り込み）
   if(st.phase!=='ready'){cx.fillStyle='#2b1a10';cx.beginPath();cx.ellipse(G.ex,G.ey+2,16,6,0,0,7);cx.fill()}
   const emb=st.phase==='rub'?st.heat/100*.5:st.phase==='tinder'?.45+.55*clamp(st.coal/100)*(.85+.15*Math.sin(acc*8)):0;
   if(emb>.05){const eg=cx.createRadialGradient(G.ex,G.ey,1,G.ex,G.ey,26);eg.addColorStop(0,`rgba(255,${200-emb*80},80,${emb})`);eg.addColorStop(1,'rgba(255,60,0,0)');cx.fillStyle=eg;cx.beginPath();cx.arc(G.ex,G.ey,26,0,7);cx.fill()}
-  // 置き場所の目印
   if(st.phase==='tinder'){cx.setLineDash([6,6]);cx.strokeStyle=`rgba(255,200,120,${.4+.3*Math.sin(acc*5)})`;cx.lineWidth=2;cx.beginPath();cx.arc(G.tx,G.ty,P.dropR,0,7);cx.stroke();cx.setLineDash([])}
   // 麻紐（ほぐした火口）
   if(S&&st.tin)drawTinder(st.tin.x,st.tin.y,lit?clamp(st.phase==='smolder'?st.ember/100:1):0,!!st.carry);
   else if(!S)drawTinder(G.sx,G.sy,0,false);
-  // 火きり棒と手（横から見た図）
+  // 火きり棒と、画面右から伸びる両腕
   if(st.phase==='rub'||st.phase==='ready'){
     S&&(S.spin+=S.spinV*dt*.02);
-    const sw=16,top=H*.22;
-    const off=clamp(((st.handX||G.bx)-G.bx)/(Math.min(W,560)/2),-1,1)*34,hy=H*.42,k=clamp(W/390,.85,1.25);
-    drawHand(G.bx-off,hy,k,true);
-    cx.fillStyle='#d8b27a';rr(G.bx-sw/2,top,sw,G.by-top+2,6);cx.fill();
-    cx.save();cx.beginPath();cx.rect(G.bx-sw/2,top,sw,G.by-top);cx.clip();cx.strokeStyle='#8a6438';cx.lineWidth=2;
-    for(let y=top-40;y<G.by;y+=22){const o=((st.spin||0)*30%22+22)%22;cx.beginPath();cx.moveTo(G.bx-sw/2,y+o);cx.lineTo(G.bx+sw/2,y+o+10);cx.stroke()}cx.restore();
-    drawHand(G.bx+off,hy,k,false);
-    if(!S||st.phase==='ready'){cx.fillStyle='#ffffffc0';cx.font='800 15px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText('← 左右にこする →',G.bx,H*.19)}
+    const sw=16,top=Math.max(hudB+14,H*.2);
+    const hy=top+(by-top)*.42,k=clamp(Math.min(W/400,(by-top)/300),.65,1.2);
+    const off=clamp(((st.handX||bx)-bx)/(Math.min(W,560)/2),-1,1)*30*k;
+    drawArm(bx-off,hy-8*k,k*.94,true);      // 奥の手（棒の向こう側）
+    cx.fillStyle='#d8b27a';rr(bx-sw/2,top,sw,by-top+2,6);cx.fill();
+    cx.save();cx.beginPath();cx.rect(bx-sw/2,top,sw,by-top);cx.clip();cx.strokeStyle='#8a6438';cx.lineWidth=2;
+    for(let y=top-40;y<by;y+=22){const o=((st.spin||0)*30%22+22)%22;cx.beginPath();cx.moveTo(bx-sw/2,y+o);cx.lineTo(bx+sw/2,y+o+10);cx.stroke()}cx.restore();
+    drawArm(bx+off,hy,k,false);            // 手前の手（手の甲が見える）
+    if(!S||st.phase==='ready'){cx.fillStyle='#ffffffc0';cx.font='800 15px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText(t('readyText'),bx,by+bh+30)}
   }
-  // やけどの印
-  if(S&&S.burnFx&&S.t-S.burnFx.t0<1.2){const k2=(S.t-S.burnFx.t0)/1.2;cx.fillStyle=`rgba(255,90,60,${1-k2})`;cx.font='800 28px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText('あちっ！',S.burnFx.x,S.burnFx.y-40-k2*30)}
-  // パーティクル生成
+  if(S&&S.burnFx&&S.t-S.burnFx.t0<1.2){const k2=(S.t-S.burnFx.t0)/1.2;cx.fillStyle=`rgba(255,90,60,${1-k2})`;cx.font='800 28px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.fillText(t('ouch'),S.burnFx.x,S.burnFx.y-40-k2*30)}
   if(S){
-    const ox=st.phase==='rub'||st.phase==='tinder'?G.ex:G.tx,oy=st.phase==='rub'||st.phase==='tinder'?G.ey:G.ty-6;
+    const early=st.phase==='rub'||st.phase==='tinder',ox=early?G.ex:G.tx,oy=early?G.ey:G.ty-6;
     const smokeRate=st.phase==='rub'?clamp((st.heat-40)/60)*10:st.phase==='tinder'?5:st.phase==='smolder'?8:st.phase==='ignite'?4:0;
     if(Math.random()<smokeRate*dt)spawn('smoke',ox,oy);
     if(st.phase==='ignite'||st.phase==='done'){const n=(st.phase==='done'?40:8+st.flame*.35)*dt;for(let i=0;i<n+Math.random();i++)spawn('flame',ox,oy)}
@@ -536,27 +592,32 @@ function drawTinder(x,y,heat,up){
     g.addColorStop(0,`rgba(255,170,60,${.25+heat*.6})`);g.addColorStop(.5,`rgba(255,90,20,${.2+heat*.3})`);g.addColorStop(1,'rgba(255,60,0,0)');
     cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*(.6+heat*.8),0,7);cx.fill();cx.globalCompositeOperation='source-over'}
 }
-function drawHand(x,y,k,back){
-  // 横から見た手：手の甲・指・親指・前腕。back=奥の手（暗く、左右反転）
-  cx.save();cx.translate(x,y);cx.scale(back?-k:k,k);
-  const skin=back?'#9c6b4f':'#e9b58f',shade=back?'#855a42':'#d39b76',line=back?'#6e4a37':'#b98262';
-  // 前腕
-  cx.fillStyle=shade;cx.beginPath();cx.moveTo(-26,30);cx.lineTo(26,30);cx.lineTo(70,150);cx.lineTo(20,160);cx.closePath();cx.fill();
-  // 親指（手前側に少し見える）
-  cx.fillStyle=skin;cx.save();cx.translate(-30,4);cx.rotate(-.5);rr(-8,-34,16,40,8);cx.fill();cx.restore();
-  // 指4本
-  const fl=[44,52,50,40];
-  for(let i=0;i<4;i++){const fx=-21+i*14;cx.fillStyle=skin;rr(fx-6.5,-8-fl[i],13,fl[i]+10,6.5);cx.fill();
-    cx.fillStyle=back?'#b58669':'#f6d2bb';rr(fx-4.5,-6-fl[i],9,10,4);cx.fill();
-    cx.strokeStyle=line;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(fx-3,-fl[i]*.45);cx.lineTo(fx+3,-fl[i]*.45);cx.stroke()}
-  // 手の甲
-  cx.fillStyle=skin;rr(-30,-12,60,50,18);cx.fill();
+/* 横から見た腕：画面右端から左へ伸び、手のひらで棒をはさむ。指は左（前方）やや上へ。
+   x,y = 手のひらの中心（棒の位置付近）。back=奥の手（暗く、少し小さい） */
+function drawArm(x,y,k,back){
+  const skin=back?'#a06e52':'#eab792',shade=back?'#875c44':'#d9a17c',line=back?'#6f4a37':'#b98262',sleeve=back?'#2f4a5e':'#3f6580';
+  const wx=x+34*k,wy=y+8*k;                // 手首
+  const ex=W+40,ey=wy+(back?40:70)*k;      // 画面外（ひじ側）
+  cx.lineCap='round';cx.strokeStyle=shade;cx.lineWidth=30*k;cx.beginPath();cx.moveTo(wx,wy);cx.lineTo(ex,ey);cx.stroke();
+  const sx=wx+(ex-wx)*.55,sy=wy+(ey-wy)*.55;
+  cx.strokeStyle=sleeve;cx.lineWidth=40*k;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(ex+40,ey+(ey-wy)*.1);cx.stroke();
+  cx.save();cx.translate(x,y);cx.rotate(-.22);cx.scale(k,k);
+  cx.fillStyle=skin;cx.save();cx.translate(4,-26);cx.rotate(-.9);rr(-7,-30,14,36,7);cx.fill();cx.restore();
+  const fl=[46,52,49,40];
+  for(let i=0;i<4;i++){const fy=-19+i*13,L=fl[i];
+    cx.fillStyle=skin;rr(-22-L,fy-6,L+12,12.5,6);cx.fill();
+    cx.fillStyle=back?'#b8876a':'#f7d4be';rr(-22-L,fy-4.5,9,9,4);cx.fill();
+    cx.strokeStyle=line;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(-22-L*.5,fy-4);cx.lineTo(-22-L*.5,fy+4);cx.stroke()}
+  cx.fillStyle=skin;rr(-30,-28,66,56,20);cx.fill();
   cx.strokeStyle=line;cx.lineWidth=1.4;
-  for(let i=0;i<4;i++){const fx=-21+i*14;cx.beginPath();cx.arc(fx,-8,4,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
-  cx.globalAlpha=.35;cx.beginPath();cx.moveTo(-14,4);cx.lineTo(-10,26);cx.moveTo(0,4);cx.lineTo(0,28);cx.moveTo(14,4);cx.lineTo(10,26);cx.stroke();cx.globalAlpha=1;
+  for(let i=0;i<4;i++){const fy=-19+i*13;cx.beginPath();cx.arc(-24,fy,4,Math.PI*.6,Math.PI*1.4);cx.stroke()}
+  cx.globalAlpha=.3;cx.beginPath();for(let i=0;i<3;i++){const fy=-14+i*13;cx.moveTo(-14,fy);cx.lineTo(18,fy*.6)}cx.stroke();cx.globalAlpha=1;
   cx.restore();
 }
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+
+sel.value=lang;applyLang();
+fillAd('adTitle','title');
 requestAnimationFrame(frame);
 }
 </script>
