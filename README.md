@@ -63,4 +63,4 @@
 
 - 広告はタイトル画面と結果画面だけに表示し、プレイ中は出さない。
 - `?ads=preview` を付けて開くと、広告枠の位置を灰色の仮の枠で確認できる。
-- `ads.txt` はドメインのルート（例 `https://example.com/ads.txt`）に必要なため、`sj-creaters.github.io/fire-friction/` のままでは置けない。独自ドメインを GitHub Pages に設定するのがおすすめ。
+- `ads.txt` はドメインのルート（例 `https://example.com/ads.txt`）に必要なため、`sj-creators.github.io/fire-friction/` のままでは置けない。独自ドメインを GitHub Pages に設定するのがおすすめ。
