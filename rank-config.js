@@ -12,6 +12,6 @@
  * service_role（secret）キーは絶対にここに入れないでください。
  */
 window.RANK_CONFIG = {
-  url: '',
-  anonKey: ''
+  url: 'https://cbajstadfumwfevioviv.supabase.co',
+  anonKey: 'sb_publishable_1YGMRXWFM_cgiqGCj8ktBg_z7tIW0mt'
 };
