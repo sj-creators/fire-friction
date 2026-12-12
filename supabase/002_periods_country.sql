@@ -1,5 +1,5 @@
 -- =====================================================================
--- 追加設定 002：期間別（今週・今月・全期間）ランキング、国・地域別ランキング、自分の順位、識別タグ（#1234）
+-- 追加設定 002：期間別（週間・月間・全期間）ランキングと過去の期間の閲覧、国・地域別ランキング、自分の順位、識別タグ（#1234）
 -- setup.sql を実行したあとで、SQL Editor に全文を貼り付けて Run。何度実行しても大丈夫です。
 --
 -- 期間の区切りは世界共通（UTC）：
@@ -24,22 +24,25 @@ as $$
   from (select sha256(convert_to(p_id::text, 'UTF8')) as d) x;
 $$;
 
--- 期間の開始・終了（UTC）
-create or replace function public.ff_period_bounds(p_period text, out starts_at timestamptz, out ends_at timestamptz)
+-- 期間の開始・終了（UTC）。p_offset だけ過去にずらす（0=今週/今月、1=先週/先月…）
+drop function if exists public.ff_period_bounds(text);
+create or replace function public.ff_period_bounds(p_period text, p_offset integer default 0,
+  out starts_at timestamptz, out ends_at timestamptz)
 language sql
 stable
 set search_path = public
 as $$
   select
     case p_period
-      when 'week'  then date_trunc('week',  now() at time zone 'utc') at time zone 'utc'
-      when 'month' then date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+      when 'week'  then (date_trunc('week',  now() at time zone 'utc') - make_interval(weeks  => greatest(coalesce(p_offset, 0), 0))) at time zone 'utc'
+      when 'month' then (date_trunc('month', now() at time zone 'utc') - make_interval(months => greatest(coalesce(p_offset, 0), 0))) at time zone 'utc'
       else '-infinity'::timestamptz end,
     case p_period
-      when 'week'  then (date_trunc('week',  now() at time zone 'utc') + interval '1 week')  at time zone 'utc'
-      when 'month' then (date_trunc('month', now() at time zone 'utc') + interval '1 month') at time zone 'utc'
+      when 'week'  then (date_trunc('week',  now() at time zone 'utc') - make_interval(weeks  => greatest(coalesce(p_offset, 0), 0)) + interval '1 week')  at time zone 'utc'
+      when 'month' then (date_trunc('month', now() at time zone 'utc') - make_interval(months => greatest(coalesce(p_offset, 0), 0)) + interval '1 month') at time zone 'utc'
       else null end;
 $$;
+
 
 -- ---------------------------------------------------------------------
 -- 記録の登録（国・地域つき）。戻り値は {"week":今週の順位, "month":今月の順位, "all":全期間の順位}
@@ -87,7 +90,7 @@ begin
           left(p_lang, 10), p_client, v_country);
 
   foreach v_p in array array['week','month','all'] loop
-    select starts_at into v_start from ff_period_bounds(v_p);
+    select starts_at into v_start from ff_period_bounds(v_p, 0);
     v_out := v_out || jsonb_build_object(v_p, (
       select count(*) + 1 from (
         select client_id, min(time_ms) as best
@@ -120,9 +123,11 @@ $$;
 --   p_period : 'week' | 'month' | 'all'
 --   p_country: null なら世界、'JP' などなら その国・地域だけ
 -- ---------------------------------------------------------------------
+drop function if exists public.get_board(text, text, text, text, uuid, integer);
 create or replace function public.get_board(
   p_difficulty text, p_mode text, p_period text default 'week',
-  p_country text default null, p_client uuid default null, p_limit integer default 50
+  p_country text default null, p_client uuid default null, p_limit integer default 50,
+  p_offset integer default 0
 ) returns jsonb
 language plpgsql
 stable
@@ -136,13 +141,14 @@ declare
   v_cty   text := nullif(upper(btrim(coalesce(p_country, ''))), '');
   v_res   jsonb;
 begin
-  select starts_at, ends_at into v_start, v_end from ff_period_bounds(p_period);
+  select starts_at, ends_at into v_start, v_end from ff_period_bounds(p_period, p_offset);
 
   with best as (
     select distinct on (s.client_id) s.client_id, s.name, s.time_ms, s.country, s.created_at
     from scores s
     where s.difficulty = p_difficulty and s.mode = p_mode
       and s.created_at >= v_start
+      and (v_end is null or s.created_at < v_end)
       and (v_cty is null or s.country = v_cty)
     order by s.client_id, s.time_ms asc, s.created_at asc
   ), ranked as (
@@ -151,9 +157,13 @@ begin
     select rk from ranked where client_id = p_client
   )
   select jsonb_build_object(
-    'total',   (select count(*) from ranked),
-    'my_rank', (select rk from me),
-    'ends_at', v_end,
+    'total',     (select count(*) from ranked),
+    'my_rank',   (select rk from me),
+    'starts_at', case when v_start = '-infinity'::timestamptz then null else v_start end,
+    'ends_at',   v_end,
+    'has_prev',  case when v_start = '-infinity'::timestamptz then false else exists (
+                   select 1 from scores s where s.difficulty = p_difficulty and s.mode = p_mode
+                     and s.created_at < v_start and (v_cty is null or s.country = v_cty)) end,
     'top', coalesce((select jsonb_agg(jsonb_build_object('rank', rk, 'name', name, 'tag', ff_tag(client_id), 'time_ms', time_ms, 'country', country, 'me', client_id = p_client) order by rk)
                      from ranked where rk <= v_lim), '[]'::jsonb),
     'around', coalesce((select jsonb_agg(jsonb_build_object('rank', r.rk, 'name', r.name, 'tag', ff_tag(r.client_id), 'time_ms', r.time_ms, 'country', r.country, 'me', r.client_id = p_client) order by r.rk)
@@ -163,11 +173,12 @@ begin
 end;
 $$;
 
-revoke all on function public.ff_period_bounds(text) from public;
+
+revoke all on function public.ff_period_bounds(text, integer) from public;
 revoke all on function public.ff_tag(uuid) from public;
 revoke all on function public.submit_score(text, integer, text, text, integer, integer, text, uuid, text) from public;
 revoke all on function public.submit_score(text, integer, text, text, integer, integer, text, uuid) from public;
-revoke all on function public.get_board(text, text, text, text, uuid, integer) from public;
+revoke all on function public.get_board(text, text, text, text, uuid, integer, integer) from public;
 grant execute on function public.submit_score(text, integer, text, text, integer, integer, text, uuid, text) to anon, authenticated;
 grant execute on function public.submit_score(text, integer, text, text, integer, integer, text, uuid) to anon, authenticated;
-grant execute on function public.get_board(text, text, text, text, uuid, integer) to anon, authenticated;
+grant execute on function public.get_board(text, text, text, text, uuid, integer, integer) to anon, authenticated;
