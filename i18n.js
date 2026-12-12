@@ -62,6 +62,7 @@ window.I18N = {
     rankDone: '登録しました！ {r}位', rankErr: '送信できませんでした。通信状況を確認してください', rankLoading: '読み込み中…',
     rankEmpty: 'まだ記録がありません', rankLoadErr: 'ランキングを読み込めませんでした', rankNameReq: 'ニックネームを入力してください',
     rankNote: '不正が疑われる記録は削除することがあります。', rankYou: 'あなた', close: '閉じる',
+    pWeek: '今週', pMonth: '今月', pAll: '全期間', world: '世界', country: '国・地域', noCountry: '選ばない', resetIn: 'リセットまで {d}日{h}時間', myRank: 'あなた：{r}位 ／ {n}人中', rankDone2: '登録しました！ 今週 {w}位 ／ 全期間 {a}位',
     retry: 'もう一度', menu: 'タイトルへ'
   },
 
@@ -122,6 +123,7 @@ window.I18N = {
     rankDone: 'Submitted! Rank #{r}', rankErr: 'Could not submit. Check your connection', rankLoading: 'Loading…',
     rankEmpty: 'No records yet', rankLoadErr: 'Could not load the ranking', rankNameReq: 'Please enter a nickname',
     rankNote: 'Records suspected of cheating may be removed.', rankYou: 'You', close: 'Close',
+    pWeek: 'This week', pMonth: 'This month', pAll: 'All time', world: 'World', country: 'Country/region', noCountry: 'Prefer not to say', resetIn: 'Resets in {d}d {h}h', myRank: 'You: #{r} of {n}', rankDone2: 'Submitted! This week #{w} / All time #{a}',
     retry: 'Try again', menu: 'Title'
   },
   'zh-Hans': {
@@ -155,7 +157,8 @@ window.I18N = {
     rRub: "摩擦", rRubAcc: "　摩擦准确度", rTinder: "放麻绒", rSm: "轻吹", rSmAcc: "　轻吹准确度", rIg: "加强", rIgAcc: "　加强准确度", rSet: "重来次数", rBurn: "烫伤", rElapsed: "用时",
     times: "{n}次", burnRow: "{n}次（+{p}秒）", none: "无", retire: "烫伤退赛…", noRecord: "无记录", retireNote: "不要直接触碰火种或火焰。", retry: "再来一次", menu: "返回标题",
     rankBtn: "世界排行榜", rankName: "昵称", rankSubmit: "登记到排行榜", rankSending: "发送中…", rankDone: "登记成功！第{r}名", rankErr: "发送失败，请检查网络",
-    rankLoading: "加载中…", rankEmpty: "暂无记录", rankLoadErr: "无法加载排行榜", rankNameReq: "请输入昵称", rankNote: "疑似作弊的记录可能会被删除。", rankYou: "你", close: "关闭"
+    rankLoading: "加载中…", rankEmpty: "暂无记录", rankLoadErr: "无法加载排行榜", rankNameReq: "请输入昵称", rankNote: "疑似作弊的记录可能会被删除。", rankYou: "你", close: "关闭",
+    pWeek: "本周", pMonth: "本月", pAll: "总榜", world: "全球", country: "国家/地区", noCountry: "不选择", resetIn: "{d}天{h}小时后重置", myRank: "你：第{r}名／共{n}人", rankDone2: "登记成功！本周第{w}名／总榜第{a}名"
   },
 
   'zh-Hant': {
@@ -189,7 +192,8 @@ window.I18N = {
     rRub: "摩擦", rRubAcc: "　摩擦準確度", rTinder: "放麻絨", rSm: "輕吹", rSmAcc: "　輕吹準確度", rIg: "加強", rIgAcc: "　加強準確度", rSet: "重來次數", rBurn: "燙傷", rElapsed: "用時",
     times: "{n}次", burnRow: "{n}次（+{p}秒）", none: "無", retire: "燙傷退賽…", noRecord: "無紀錄", retireNote: "不要直接觸碰火種或火焰。", retry: "再來一次", menu: "返回標題",
     rankBtn: "世界排行榜", rankName: "暱稱", rankSubmit: "登錄到排行榜", rankSending: "傳送中…", rankDone: "登錄成功！第{r}名", rankErr: "傳送失敗，請檢查網路",
-    rankLoading: "載入中…", rankEmpty: "尚無紀錄", rankLoadErr: "無法載入排行榜", rankNameReq: "請輸入暱稱", rankNote: "疑似作弊的紀錄可能會被刪除。", rankYou: "你", close: "關閉"
+    rankLoading: "載入中…", rankEmpty: "尚無紀錄", rankLoadErr: "無法載入排行榜", rankNameReq: "請輸入暱稱", rankNote: "疑似作弊的紀錄可能會被刪除。", rankYou: "你", close: "關閉",
+    pWeek: "本週", pMonth: "本月", pAll: "總榜", world: "全球", country: "國家/地區", noCountry: "不選擇", resetIn: "{d}天{h}小時後重置", myRank: "你：第{r}名／共{n}人", rankDone2: "登錄成功！本週第{w}名／總榜第{a}名"
   },
 
   ko: {
@@ -223,7 +227,8 @@ window.I18N = {
     rRub: "문지르기", rRubAcc: "　문지르기 정확도", rTinder: "삼끈 얹기", rSm: "약하게 불기", rSmAcc: "　약함 정확도", rIg: "강하게 불기", rIgAcc: "　세기 조절 정확도", rSet: "재시작 횟수", rBurn: "화상", rElapsed: "경과 시간",
     times: "{n}회", burnRow: "{n}회 (+{p}초)", none: "없음", retire: "화상으로 리타이어…", noRecord: "기록 없음", retireNote: "불씨나 불꽃은 직접 만지지 마세요.", retry: "다시 하기", menu: "타이틀로",
     rankBtn: "세계 랭킹", rankName: "닉네임", rankSubmit: "랭킹에 등록", rankSending: "전송 중…", rankDone: "등록 완료! {r}위", rankErr: "전송하지 못했습니다. 연결을 확인하세요",
-    rankLoading: "불러오는 중…", rankEmpty: "아직 기록이 없습니다", rankLoadErr: "랭킹을 불러오지 못했습니다", rankNameReq: "닉네임을 입력하세요", rankNote: "부정이 의심되는 기록은 삭제될 수 있습니다.", rankYou: "나", close: "닫기"
+    rankLoading: "불러오는 중…", rankEmpty: "아직 기록이 없습니다", rankLoadErr: "랭킹을 불러오지 못했습니다", rankNameReq: "닉네임을 입력하세요", rankNote: "부정이 의심되는 기록은 삭제될 수 있습니다.", rankYou: "나", close: "닫기",
+    pWeek: "이번 주", pMonth: "이번 달", pAll: "전체", world: "세계", country: "국가/지역", noCountry: "선택 안 함", resetIn: "초기화까지 {d}일 {h}시간", myRank: "나: {n}명 중 {r}위", rankDone2: "등록 완료! 이번 주 {w}위 / 전체 {a}위"
   },
 
   es: {
@@ -257,7 +262,8 @@ window.I18N = {
     rRub: "Frotar", rRubAcc: "  Precisión al frotar", rTinder: "Añadir yesca", rSm: "Soplo suave", rSmAcc: "  Precisión suave", rIg: "Subir el soplo", rIgAcc: "  Precisión al subir", rSet: "Reinicios", rBurn: "Quemaduras", rElapsed: "Tiempo",
     times: "{n}", burnRow: "{n} (+{p} s)", none: "Ninguna", retire: "Retirada por quemaduras…", noRecord: "Sin registro", retireNote: "Nunca toques la brasa ni la llama.", retry: "Otra vez", menu: "Inicio",
     rankBtn: "Ranking mundial", rankName: "Apodo", rankSubmit: "Enviar al ranking", rankSending: "Enviando…", rankDone: "¡Enviado! Puesto n.º {r}", rankErr: "No se pudo enviar. Revisa tu conexión",
-    rankLoading: "Cargando…", rankEmpty: "Aún no hay registros", rankLoadErr: "No se pudo cargar el ranking", rankNameReq: "Escribe un apodo", rankNote: "Podemos eliminar registros sospechosos de trampa.", rankYou: "Tú", close: "Cerrar"
+    rankLoading: "Cargando…", rankEmpty: "Aún no hay registros", rankLoadErr: "No se pudo cargar el ranking", rankNameReq: "Escribe un apodo", rankNote: "Podemos eliminar registros sospechosos de trampa.", rankYou: "Tú", close: "Cerrar",
+    pWeek: "Esta semana", pMonth: "Este mes", pAll: "Histórico", world: "Mundo", country: "País/región", noCountry: "Prefiero no decirlo", resetIn: "Se reinicia en {d} d {h} h", myRank: "Tú: n.º {r} de {n}", rankDone2: "¡Enviado! Semana n.º {w} / Histórico n.º {a}"
   },
 
   pt: {
@@ -291,7 +297,8 @@ window.I18N = {
     rRub: "Esfregar", rRubAcc: "  Precisão ao esfregar", rTinder: "Colocar a isca", rSm: "Sopro leve", rSmAcc: "  Precisão do sopro leve", rIg: "Aumentar o sopro", rIgAcc: "  Precisão ao aumentar", rSet: "Recomeços", rBurn: "Queimaduras", rElapsed: "Tempo",
     times: "{n}", burnRow: "{n} (+{p} s)", none: "Nenhuma", retire: "Desistência por queimaduras…", noRecord: "Sem registro", retireNote: "Nunca toque na brasa nem na chama.", retry: "De novo", menu: "Início",
     rankBtn: "Ranking mundial", rankName: "Apelido", rankSubmit: "Enviar ao ranking", rankSending: "Enviando…", rankDone: "Enviado! {r}º lugar", rankErr: "Não foi possível enviar. Verifique a conexão",
-    rankLoading: "Carregando…", rankEmpty: "Ainda não há registros", rankLoadErr: "Não foi possível carregar o ranking", rankNameReq: "Digite um apelido", rankNote: "Registros suspeitos de trapaça podem ser removidos.", rankYou: "Você", close: "Fechar"
+    rankLoading: "Carregando…", rankEmpty: "Ainda não há registros", rankLoadErr: "Não foi possível carregar o ranking", rankNameReq: "Digite um apelido", rankNote: "Registros suspeitos de trapaça podem ser removidos.", rankYou: "Você", close: "Fechar",
+    pWeek: "Esta semana", pMonth: "Este mês", pAll: "Geral", world: "Mundo", country: "País/região", noCountry: "Prefiro não informar", resetIn: "Reinicia em {d}d {h}h", myRank: "Você: {r}º de {n}", rankDone2: "Enviado! Semana {w}º / Geral {a}º"
   },
 
   fr: {
@@ -325,7 +332,8 @@ window.I18N = {
     rRub: "Frotter", rRubAcc: "  Précision du frottement", rTinder: "Ajouter l’amadou", rSm: "Souffle doux", rSmAcc: "  Précision du souffle doux", rIg: "Monter le souffle", rIgAcc: "  Précision de la montée", rSet: "Reprises", rBurn: "Brûlures", rElapsed: "Temps écoulé",
     times: "{n}", burnRow: "{n} (+{p} s)", none: "Aucune", retire: "Abandon pour brûlures…", noRecord: "Aucun record", retireNote: "Ne touchez jamais la braise ni la flamme.", retry: "Rejouer", menu: "Accueil",
     rankBtn: "Classement mondial", rankName: "Pseudo", rankSubmit: "Envoyer au classement", rankSending: "Envoi…", rankDone: "Envoyé ! Place n° {r}", rankErr: "Échec de l’envoi. Vérifiez votre connexion",
-    rankLoading: "Chargement…", rankEmpty: "Aucun record pour l’instant", rankLoadErr: "Impossible de charger le classement", rankNameReq: "Saisissez un pseudo", rankNote: "Les records suspects de triche peuvent être supprimés.", rankYou: "Vous", close: "Fermer"
+    rankLoading: "Chargement…", rankEmpty: "Aucun record pour l’instant", rankLoadErr: "Impossible de charger le classement", rankNameReq: "Saisissez un pseudo", rankNote: "Les records suspects de triche peuvent être supprimés.", rankYou: "Vous", close: "Fermer",
+    pWeek: "Cette semaine", pMonth: "Ce mois-ci", pAll: "Tous les temps", world: "Monde", country: "Pays/région", noCountry: "Ne pas préciser", resetIn: "Réinitialisation dans {d} j {h} h", myRank: "Vous : n° {r} sur {n}", rankDone2: "Envoyé ! Semaine n° {w} / Tous les temps n° {a}"
   },
 
   de: {
@@ -359,7 +367,8 @@ window.I18N = {
     rRub: "Reiben", rRubAcc: "  Genauigkeit Reiben", rTinder: "Zunder auflegen", rSm: "Sanft blasen", rSmAcc: "  Genauigkeit sanft", rIg: "Steigern", rIgAcc: "  Genauigkeit Steigern", rSet: "Neustarts", rBurn: "Verbrennungen", rElapsed: "Zeit",
     times: "{n}", burnRow: "{n} (+{p} s)", none: "Keine", retire: "Aufgegeben wegen Verbrennungen…", noRecord: "Keine Wertung", retireNote: "Berühre niemals Glut oder Flamme.", retry: "Nochmal", menu: "Titel",
     rankBtn: "Weltrangliste", rankName: "Spitzname", rankSubmit: "In Rangliste eintragen", rankSending: "Wird gesendet…", rankDone: "Eingetragen! Platz {r}", rankErr: "Senden fehlgeschlagen. Prüfe deine Verbindung",
-    rankLoading: "Wird geladen…", rankEmpty: "Noch keine Einträge", rankLoadErr: "Rangliste konnte nicht geladen werden", rankNameReq: "Bitte Spitznamen eingeben", rankNote: "Einträge mit Verdacht auf Schummeln können gelöscht werden.", rankYou: "Du", close: "Schließen"
+    rankLoading: "Wird geladen…", rankEmpty: "Noch keine Einträge", rankLoadErr: "Rangliste konnte nicht geladen werden", rankNameReq: "Bitte Spitznamen eingeben", rankNote: "Einträge mit Verdacht auf Schummeln können gelöscht werden.", rankYou: "Du", close: "Schließen",
+    pWeek: "Diese Woche", pMonth: "Dieser Monat", pAll: "Gesamt", world: "Welt", country: "Land/Region", noCountry: "Keine Angabe", resetIn: "Zurücksetzung in {d} T {h} Std.", myRank: "Du: Platz {r} von {n}", rankDone2: "Eingetragen! Woche: Platz {w} / Gesamt: Platz {a}"
   },
 
   ru: {
@@ -393,7 +402,8 @@ window.I18N = {
     rRub: "Трение", rRubAcc: "  Точность трения", rTinder: "Трут", rSm: "Мягкий выдох", rSmAcc: "  Точность мягкости", rIg: "Усиление", rIgAcc: "  Точность усиления", rSet: "Повторы", rBurn: "Ожоги", rElapsed: "Время",
     times: "{n}", burnRow: "{n} (+{p} с)", none: "Нет", retire: "Сход из-за ожогов…", noRecord: "Без результата", retireNote: "Никогда не трогай уголёк и пламя.", retry: "Ещё раз", menu: "В меню",
     rankBtn: "Мировой рейтинг", rankName: "Ник", rankSubmit: "Отправить в рейтинг", rankSending: "Отправка…", rankDone: "Готово! Место {r}", rankErr: "Не удалось отправить. Проверь соединение",
-    rankLoading: "Загрузка…", rankEmpty: "Пока нет результатов", rankLoadErr: "Не удалось загрузить рейтинг", rankNameReq: "Введи ник", rankNote: "Подозрительные результаты могут быть удалены.", rankYou: "Ты", close: "Закрыть"
+    rankLoading: "Загрузка…", rankEmpty: "Пока нет результатов", rankLoadErr: "Не удалось загрузить рейтинг", rankNameReq: "Введи ник", rankNote: "Подозрительные результаты могут быть удалены.", rankYou: "Ты", close: "Закрыть",
+    pWeek: "Неделя", pMonth: "Месяц", pAll: "За всё время", world: "Мир", country: "Страна/регион", noCountry: "Не указывать", resetIn: "Сброс через {d} д {h} ч", myRank: "Ты: {r} место из {n}", rankDone2: "Готово! Неделя: {w} место / всё время: {a} место"
   },
 
   id: {
@@ -427,7 +437,8 @@ window.I18N = {
     rRub: "Gosok", rRubAcc: "  Ketepatan gosok", rTinder: "Taruh rabuk", rSm: "Tiup pelan", rSmAcc: "  Ketepatan tiup pelan", rIg: "Perkuat tiupan", rIgAcc: "  Ketepatan memperkuat", rSet: "Ulang", rBurn: "Luka bakar", rElapsed: "Waktu",
     times: "{n}x", burnRow: "{n}x (+{p} dtk)", none: "Tidak ada", retire: "Menyerah karena luka bakar…", noRecord: "Tanpa rekor", retireNote: "Jangan pernah menyentuh bara atau api.", retry: "Main lagi", menu: "Judul",
     rankBtn: "Peringkat dunia", rankName: "Nama panggilan", rankSubmit: "Kirim ke peringkat", rankSending: "Mengirim…", rankDone: "Terkirim! Peringkat {r}", rankErr: "Gagal mengirim. Periksa koneksimu",
-    rankLoading: "Memuat…", rankEmpty: "Belum ada rekor", rankLoadErr: "Gagal memuat peringkat", rankNameReq: "Masukkan nama panggilan", rankNote: "Rekor yang diduga curang dapat dihapus.", rankYou: "Kamu", close: "Tutup"
+    rankLoading: "Memuat…", rankEmpty: "Belum ada rekor", rankLoadErr: "Gagal memuat peringkat", rankNameReq: "Masukkan nama panggilan", rankNote: "Rekor yang diduga curang dapat dihapus.", rankYou: "Kamu", close: "Tutup",
+    pWeek: "Minggu ini", pMonth: "Bulan ini", pAll: "Sepanjang masa", world: "Dunia", country: "Negara/wilayah", noCountry: "Tidak ingin memilih", resetIn: "Reset dalam {d} hari {h} jam", myRank: "Kamu: peringkat {r} dari {n}", rankDone2: "Terkirim! Minggu ini #{w} / Sepanjang masa #{a}"
   },
 
   th: {
@@ -461,7 +472,8 @@ window.I18N = {
     rRub: "ถู", rRubAcc: "  ความแม่นยำการถู", rTinder: "วางเชื้อไฟ", rSm: "เป่าเบา", rSmAcc: "  ความแม่นยำเป่าเบา", rIg: "เพิ่มแรงเป่า", rIgAcc: "  ความแม่นยำเพิ่มแรง", rSet: "เริ่มใหม่", rBurn: "ไฟลวก", rElapsed: "เวลาที่ใช้",
     times: "{n} ครั้ง", burnRow: "{n} ครั้ง (+{p} วิ)", none: "ไม่มี", retire: "ถอนตัวเพราะไฟลวก…", noRecord: "ไม่มีสถิติ", retireNote: "อย่าแตะถ่านไฟหรือเปลวไฟโดยตรง", retry: "เล่นอีกครั้ง", menu: "หน้าแรก",
     rankBtn: "อันดับโลก", rankName: "ชื่อเล่น", rankSubmit: "ส่งเข้าอันดับ", rankSending: "กำลังส่ง…", rankDone: "ส่งแล้ว! อันดับที่ {r}", rankErr: "ส่งไม่สำเร็จ ตรวจสอบการเชื่อมต่อ",
-    rankLoading: "กำลังโหลด…", rankEmpty: "ยังไม่มีสถิติ", rankLoadErr: "โหลดอันดับไม่ได้", rankNameReq: "กรุณาใส่ชื่อเล่น", rankNote: "สถิติที่สงสัยว่าโกงอาจถูกลบ", rankYou: "คุณ", close: "ปิด"
+    rankLoading: "กำลังโหลด…", rankEmpty: "ยังไม่มีสถิติ", rankLoadErr: "โหลดอันดับไม่ได้", rankNameReq: "กรุณาใส่ชื่อเล่น", rankNote: "สถิติที่สงสัยว่าโกงอาจถูกลบ", rankYou: "คุณ", close: "ปิด",
+    pWeek: "สัปดาห์นี้", pMonth: "เดือนนี้", pAll: "ตลอดกาล", world: "ทั่วโลก", country: "ประเทศ/ภูมิภาค", noCountry: "ไม่ระบุ", resetIn: "รีเซ็ตในอีก {d} วัน {h} ชม.", myRank: "คุณ: อันดับ {r} จาก {n} คน", rankDone2: "ส่งแล้ว! สัปดาห์นี้อันดับ {w} / ตลอดกาลอันดับ {a}"
   },
 
   vi: {
@@ -495,6 +507,7 @@ window.I18N = {
     rRub: "Chà", rRubAcc: "  Độ chính xác khi chà", rTinder: "Đặt bùi nhùi", rSm: "Thổi nhẹ", rSmAcc: "  Độ chính xác thổi nhẹ", rIg: "Thổi mạnh dần", rIgAcc: "  Độ chính xác tăng dần", rSet: "Số lần làm lại", rBurn: "Bỏng", rElapsed: "Thời gian",
     times: "{n} lần", burnRow: "{n} lần (+{p} giây)", none: "Không", retire: "Bỏ cuộc vì bỏng…", noRecord: "Không có kỷ lục", retireNote: "Đừng bao giờ chạm vào than hồng hay ngọn lửa.", retry: "Chơi lại", menu: "Màn hình chính",
     rankBtn: "Bảng xếp hạng thế giới", rankName: "Biệt danh", rankSubmit: "Gửi lên bảng xếp hạng", rankSending: "Đang gửi…", rankDone: "Đã gửi! Hạng {r}", rankErr: "Gửi không thành công. Kiểm tra kết nối",
-    rankLoading: "Đang tải…", rankEmpty: "Chưa có kỷ lục nào", rankLoadErr: "Không tải được bảng xếp hạng", rankNameReq: "Hãy nhập biệt danh", rankNote: "Kỷ lục nghi gian lận có thể bị xóa.", rankYou: "Bạn", close: "Đóng"
+    rankLoading: "Đang tải…", rankEmpty: "Chưa có kỷ lục nào", rankLoadErr: "Không tải được bảng xếp hạng", rankNameReq: "Hãy nhập biệt danh", rankNote: "Kỷ lục nghi gian lận có thể bị xóa.", rankYou: "Bạn", close: "Đóng",
+    pWeek: "Tuần này", pMonth: "Tháng này", pAll: "Mọi thời đại", world: "Thế giới", country: "Quốc gia/khu vực", noCountry: "Không chọn", resetIn: "Đặt lại sau {d} ngày {h} giờ", myRank: "Bạn: hạng {r} / {n} người", rankDone2: "Đã gửi! Tuần này hạng {w} / Mọi thời đại hạng {a}"
   }
 };

@@ -76,6 +76,13 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rlist li .tm{font-weight:800;white-space:nowrap}
 .rlist li.me{background:#ff8a2a22;border-radius:8px}
 .rlist .msg{display:block;text-align:center;color:var(--sub);border:0}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.selrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;margin-top:8px}
+.selrow select{width:100%;font-size:15px;min-height:40px}
+.fullsel{width:100%;margin-top:8px;min-height:44px}
+.rlist .gap{display:block;text-align:center;color:var(--sub);border:0;padding:2px}
+.rlist .fl{margin-right:4px}
+.mine{margin:4px 0 0;font-weight:800;color:var(--ink)}
 .seg.sm{margin-top:8px}.seg.sm button{min-height:40px;font-size:15px}
 .adbox{margin:14px -4px 0;min-height:100px;text-align:center}
 .adbox .adl{display:block;font-size:11px;color:#8d877d;margin-bottom:2px}
@@ -159,6 +166,7 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="res" id="resTable"></div>
     <div class="rankform hide" id="rankForm">
       <input id="rankName" maxlength="16" autocomplete="nickname" enterkeyhint="send" data-i18n-ph="rankName">
+      <select id="rankCountry" class="fullsel"></select>
       <button id="btnSubmit" data-i18n="rankSubmit"></button>
       <p class="small" id="rankMsg" role="status"></p>
     </div>
@@ -173,15 +181,17 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div class="overlay hide" id="ovRank">
   <div class="card">
     <h2 data-i18n="rankBtn"></h2>
-    <div class="seg sm" role="radiogroup" id="rkDiff">
-      <button class="ghost" id="rkN" role="radio" data-i18n="normal"></button>
-      <button class="ghost" id="rkH" role="radio" data-i18n="hard"></button>
+    <div class="seg sm three" role="radiogroup" id="rkPer">
+      <button class="ghost" id="rpW" role="radio" data-i18n="pWeek"></button>
+      <button class="ghost" id="rpM" role="radio" data-i18n="pMonth"></button>
+      <button class="ghost" id="rpA" role="radio" data-i18n="pAll"></button>
     </div>
-    <div class="seg sm" role="radiogroup" id="rkMode">
-      <button class="ghost" id="rkM" role="radio" data-i18n="modeMic"></button>
-      <button class="ghost" id="rkT" role="radio" data-i18n="modeTouch"></button>
+    <div class="selrow">
+      <select id="rkD"></select><select id="rkMd"></select><select id="rkC"></select>
     </div>
+    <p class="small" id="rkReset"></p>
     <ol class="rlist" id="rankList"></ol>
+    <p class="mine" id="rkMe"></p>
     <p class="small" data-i18n="rankNote"></p>
     <button class="ghost" id="btnRankClose" data-i18n="close"></button>
   </div>
@@ -217,7 +227,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
   $('seg').setAttribute('aria-label',t('diffAria'));$('lang').setAttribute('aria-label',t('language'));
   $('lnkPrivacy').href='privacy.html?lang='+encodeURIComponent(lang);
-  setDiff(diff);setHud();if(!$('ovRank').classList.contains('hide'))loadRank();
+  setDiff(diff);setHud();buildRankSelects();if(!$('ovRank').classList.contains('hide'))loadRank();
 }
 const sel=$('lang');
 sel.innerHTML=Object.keys(D).map(k=>`<option value="${esc(k)}">${esc(D[k]._name||k)}</option>`).join('');
@@ -557,37 +567,71 @@ async function submitRank(){
   if(!name){$('rankMsg').textContent=t('rankNameReq');$('rankName').focus();return}
   const b=$('btnSubmit');b.disabled=true;$('rankMsg').textContent=t('rankSending');
   try{
-    const r=await rpc('submit_score',{p_name:name,p_time_ms:lastRun.time_ms,p_difficulty:lastRun.difficulty,p_mode:lastRun.mode,
-      p_burns:lastRun.burns,p_setbacks:lastRun.setbacks,p_lang:lang,p_client:cid});
+    const cty=$('rankCountry').value;store.set('ff.country',cty);
+    const body={p_name:name,p_time_ms:lastRun.time_ms,p_difficulty:lastRun.difficulty,p_mode:lastRun.mode,
+      p_burns:lastRun.burns,p_setbacks:lastRun.setbacks,p_lang:lang,p_client:cid};
+    let r;
+    try{r=await rpc('submit_score',Object.assign({p_country:cty||null},body))}
+    catch(e){if(!/^404/.test(e.message))throw e;r=await rpc('submit_score',body)}   // 002 未実行のときは国なしで登録
     store.set('ff.name',name);lastRun=null;b.classList.add('hide');
-    $('rankMsg').textContent=t('rankDone',{r:Number(r)||'—'});
+    const n=v=>v==null?'—':Number(v);
+    $('rankMsg').textContent=typeof r==='object'&&r?t('rankDone2',{w:n(r.week),a:n(r.all)}):t('rankDone',{r:n(r)});
   }catch(e){b.disabled=false;$('rankMsg').textContent=t('rankErr')}
 }
 $('btnSubmit').onclick=submitRank;
 $('rankName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitRank()}});
-const rv={d:diff,m:'mic'};
-function rankTabs(){
-  $('rkN').setAttribute('aria-checked',rv.d==='normal');$('rkH').setAttribute('aria-checked',rv.d==='hard');
-  $('rkM').setAttribute('aria-checked',rv.m==='mic');$('rkT').setAttribute('aria-checked',rv.m==='touch');
+/* 国・地域（ISO 3166-1）。表示名はブラウザの Intl.DisplayNames で各言語に自動翻訳 */
+const CC='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+const flag=c=>/^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65)):'';
+const ccName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c)||c}catch(e){return c}};
+function guessCountry(){
+  for(const l of (navigator.languages||[navigator.language||''])){const m=/-([A-Z]{2})\b/i.exec(String(l));if(m&&CC.includes(m[1].toUpperCase()))return m[1].toUpperCase()}
+  const tz={'Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Shanghai':'CN','Asia/Taipei':'TW','Asia/Hong_Kong':'HK','Asia/Bangkok':'TH','Asia/Jakarta':'ID','Asia/Ho_Chi_Minh':'VN','Asia/Singapore':'SG','Asia/Manila':'PH','Asia/Kolkata':'IN','Europe/London':'GB','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Madrid':'ES','Europe/Rome':'IT','Europe/Moscow':'RU','America/Sao_Paulo':'BR','America/Mexico_City':'MX','America/New_York':'US','America/Chicago':'US','America/Denver':'US','America/Los_Angeles':'US','America/Toronto':'CA','Australia/Sydney':'AU'};
+  try{return tz[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch(e){return ''}
 }
+const myCountry=()=>{const v=store.get('ff.country',null);return v==null?guessCountry():v};
+function countryOptions(firstLabel){
+  const list=CC.map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
+  return `<option value="">${esc(firstLabel)}</option>`+list.map(([c,n])=>`<option value="${c}">${flag(c)} ${esc(n)}</option>`).join('');
+}
+function buildRankSelects(){
+  $('rkD').innerHTML=`<option value="normal">${esc(t('normal'))}</option><option value="hard">${esc(t('hard'))}</option>`;
+  $('rkMd').innerHTML=`<option value="mic">${esc(t('modeMic'))}</option><option value="touch">${esc(t('modeTouch'))}</option>`;
+  $('rkC').innerHTML=countryOptions('🌐 '+t('world'));
+  const rc=$('rankCountry'),keep=rc.value||myCountry();rc.innerHTML=countryOptions(t('country')+'：'+t('noCountry'));rc.value=keep;
+  rankTabs();
+}
+const rv={d:diff,m:'mic',p:'week',c:''};
+function rankTabs(){
+  $('rpW').setAttribute('aria-checked',rv.p==='week');$('rpM').setAttribute('aria-checked',rv.p==='month');$('rpA').setAttribute('aria-checked',rv.p==='all');
+  $('rkD').value=rv.d;$('rkMd').value=rv.m;$('rkC').value=rv.c;
+}
+const rowHtml=r=>`<li class="${r.me?'me':''}"><span class="rk">${esc(r.rank)}</span><span class="nm">${r.country?`<span class="fl">${flag(r.country)}</span>`:''}${esc(r.name)}${r.me?` <span class="badge">${esc(t('rankYou'))}</span>`:''}</span><span class="tm">${esc(sec(Number(r.time_ms)/1000))}</span></li>`;
 let rankReq=0;
 async function loadRank(){
   rankTabs();const ol=$('rankList'),my=++rankReq;
-  ol.innerHTML=`<li class="msg">${esc(t('rankLoading'))}</li>`;
+  ol.innerHTML=`<li class="msg">${esc(t('rankLoading'))}</li>`;$('rkMe').textContent='';$('rkReset').textContent='';
   try{
-    const rows=await rpc('get_leaderboard',{p_difficulty:rv.d,p_mode:rv.m,p_client:cid,p_limit:50});
+    let b;
+    try{b=await rpc('get_board',{p_difficulty:rv.d,p_mode:rv.m,p_period:rv.p,p_country:rv.c||null,p_client:cid,p_limit:50})}
+    catch(e){if(!/^404/.test(e.message))throw e;   // 002 未実行のときは今までの全期間ランキング
+      const rows=await rpc('get_leaderboard',{p_difficulty:rv.d,p_mode:rv.m,p_client:cid,p_limit:50});
+      b={top:rows.map(r=>({rank:r.rank,name:r.name,time_ms:r.time_ms,me:r.is_me})),around:[],total:rows.length,my_rank:(rows.find(r=>r.is_me)||{}).rank}}
     if(my!==rankReq)return;
-    ol.innerHTML=rows.length?rows.map(r=>`<li class="${r.is_me?'me':''}"><span class="rk">${esc(r.rank)}</span><span class="nm">${esc(r.name)}${r.is_me?` <span class="badge">${esc(t('rankYou'))}</span>`:''}</span><span class="tm">${esc(sec(Number(r.time_ms)/1000))}</span></li>`).join('')
-      :`<li class="msg">${esc(t('rankEmpty'))}</li>`;
+    const top=b.top||[],ar=b.around||[];
+    ol.innerHTML=top.length?top.map(rowHtml).join('')+(ar.length?`<li class="gap">⋯</li>`+ar.map(rowHtml).join(''):''):`<li class="msg">${esc(t('rankEmpty'))}</li>`;
+    if(b.my_rank)$('rkMe').textContent=t('myRank',{r:b.my_rank,n:b.total});
+    if(b.ends_at){const ms=new Date(b.ends_at)-Date.now();if(ms>0){const h=Math.floor(ms/3600000);$('rkReset').textContent=t('resetIn',{d:Math.floor(h/24),h:h%24})}}
+    const me=ol.querySelector('li.me');if(me&&ar.length===0&&b.my_rank>8)me.scrollIntoView({block:'center'});
   }catch(e){if(my===rankReq)ol.innerHTML=`<li class="msg">${esc(t('rankLoadErr'))}</li>`}
 }
 let rankBack=null;
-function openRank(from){rankBack=from;rv.d=diff;rv.m=lastRun?lastRun.mode:mode;hide(from);show('ovRank');$('ovRank').scrollTop=0;loadRank()}
+function openRank(from){rankBack=from;rv.d=diff;rv.m=from==='ovResult'?mode:rv.m;hide(from);show('ovRank');$('ovRank').scrollTop=0;loadRank()}
 $('btnRank').onclick=()=>openRank('ovTitle');
 $('btnRank2').onclick=()=>openRank('ovResult');
 $('btnRankClose').onclick=()=>{hide('ovRank');show(rankBack||'ovTitle')};
-$('rkN').onclick=()=>{rv.d='normal';loadRank()};$('rkH').onclick=()=>{rv.d='hard';loadRank()};
-$('rkM').onclick=()=>{rv.m='mic';loadRank()};$('rkT').onclick=()=>{rv.m='touch';loadRank()};
+$('rpW').onclick=()=>{rv.p='week';loadRank()};$('rpM').onclick=()=>{rv.p='month';loadRank()};$('rpA').onclick=()=>{rv.p='all';loadRank()};
+$('rkD').onchange=e=>{rv.d=e.target.value;loadRank()};$('rkMd').onchange=e=>{rv.m=e.target.value;loadRank()};$('rkC').onchange=e=>{rv.c=e.target.value;loadRank()};
 
 /* ===== 広告（AdSense） ===== */
 const AC=window.ADS_CONFIG||{};
